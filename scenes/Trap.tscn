@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" uid="uid://brpplc4dpn06r" path="res://scripts/trap.gd" id="1_trap"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_trap"]
+size = Vector3(0.8, 0.08, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="Mat_trap"]
+albedo_color = Color(0.7, 0.6, 0.1, 1)
+roughness = 0.7
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trigger"]
+size = Vector3(0.9, 0.5, 0.9)
+
+[node name="Trap" type="Node3D"]
+script = ExtResource("1_trap")
+
+[node name="TrapMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("BoxMesh_trap")
+material_override = SubResource("Mat_trap")
+
+[node name="Spikes" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("BoxMesh_trap")
+
+[node name="TriggerArea" type="Area3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TriggerArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+shape = SubResource("BoxShape3D_trigger")

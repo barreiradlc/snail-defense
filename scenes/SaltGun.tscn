@@ -1,0 +1,48 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" uid="uid://44yhock7rn8r" path="res://scripts/SaltGun.gd" id="1_saltgun"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_base"]
+size = Vector3(0.7, 0.5, 0.7)
+
+[sub_resource type="StandardMaterial3D" id="Mat_base"]
+albedo_color = Color(0.4, 0.4, 0.55, 1)
+roughness = 0.6
+metallic = 0.3
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_barrel"]
+top_radius = 0.08
+bottom_radius = 0.1
+height = 0.7
+
+[sub_resource type="StandardMaterial3D" id="Mat_barrel"]
+albedo_color = Color(0.6, 0.6, 0.7, 1)
+metallic = 0.7
+roughness = 0.3
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_range"]
+radius = 5.0
+
+[node name="SaltGun" type="Node3D"]
+script = ExtResource("1_saltgun")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+mesh = SubResource("BoxMesh_base")
+material_override = SubResource("Mat_base")
+
+[node name="Barrel" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+
+[node name="BarrelMesh" type="MeshInstance3D" parent="Barrel"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.35)
+mesh = SubResource("CylinderMesh_barrel")
+material_override = SubResource("Mat_barrel")
+
+[node name="ShootFrom" type="Marker3D" parent="Barrel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.65)
+
+[node name="RangeArea" type="Area3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RangeArea"]
+shape = SubResource("SphereShape3D_range")

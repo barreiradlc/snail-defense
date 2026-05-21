@@ -1,0 +1,55 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/TrapFactory.gd" id="1_tf"]
+[ext_resource type="PackedScene" path="res://scenes/Trap.tscn" id="2_trap"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_base"]
+size = Vector3(3.9, 0.55, 3.9)
+
+[sub_resource type="StandardMaterial3D" id="Mat_factory"]
+albedo_color = Color(0.45, 0.32, 0.18, 1)
+roughness = 0.75
+metallic = 0.1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_chimney"]
+top_radius = 0.22
+bottom_radius = 0.28
+height = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_chimney"]
+albedo_color = Color(0.3, 0.28, 0.26, 1)
+roughness = 0.65
+metallic = 0.25
+
+[sub_resource type="BoxMesh" id="BoxMesh_top"]
+size = Vector3(3.5, 0.28, 3.5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_top"]
+albedo_color = Color(0.62, 0.48, 0.25, 1)
+roughness = 0.7
+
+[node name="TrapFactory" type="Node3D"]
+script = ExtResource("1_tf")
+trap_scene = ExtResource("2_trap")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 0.28, 1.0)
+mesh = SubResource("BoxMesh_base")
+material_override = SubResource("Mat_factory")
+
+[node name="Roof" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 0.62, 1.0)
+mesh = SubResource("BoxMesh_top")
+material_override = SubResource("Mat_top")
+
+[node name="Chimney" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 1.1, 0.7)
+mesh = SubResource("CylinderMesh_chimney")
+material_override = SubResource("Mat_chimney")
+
+[node name="Label3D" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 1.9, 1.0)
+text = "🏭"
+font_size = 64
+billboard = 2
+no_depth_test = true

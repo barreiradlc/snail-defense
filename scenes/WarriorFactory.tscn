@@ -1,0 +1,55 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/WarriorFactory.gd" id="1_wf"]
+[ext_resource type="PackedScene" path="res://scenes/SaltWarrior.tscn" id="2_warrior"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_base"]
+size = Vector3(1.9, 0.55, 3.9)
+
+[sub_resource type="StandardMaterial3D" id="Mat_base"]
+albedo_color = Color(0.52, 0.50, 0.55, 1)
+roughness = 0.55
+metallic = 0.35
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_top"]
+top_radius = 0.55
+bottom_radius = 0.65
+height = 0.55
+
+[sub_resource type="StandardMaterial3D" id="Mat_top"]
+albedo_color = Color(0.72, 0.70, 0.75, 1)
+roughness = 0.45
+metallic = 0.45
+
+[sub_resource type="BoxMesh" id="BoxMesh_door"]
+size = Vector3(0.5, 0.7, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_door"]
+albedo_color = Color(0.3, 0.25, 0.18, 1)
+roughness = 0.9
+
+[node name="WarriorFactory" type="Node3D"]
+script = ExtResource("1_wf")
+warrior_scene = ExtResource("2_warrior")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.28, 1.0)
+mesh = SubResource("BoxMesh_base")
+material_override = SubResource("Mat_base")
+
+[node name="Turret" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.84, 1.0)
+mesh = SubResource("CylinderMesh_top")
+material_override = SubResource("Mat_top")
+
+[node name="Door" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.35, 2.0)
+mesh = SubResource("BoxMesh_door")
+material_override = SubResource("Mat_door")
+
+[node name="Label3D" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.6, 1.0)
+text = "🧂"
+font_size = 64
+billboard = 2
+no_depth_test = true

@@ -1,0 +1,310 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/Main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/Joystick.gd" id="10_joystick"]
+[ext_resource type="Script" path="res://scripts/spawner.gd" id="2_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/Snail.tscn" id="3_snail"]
+[ext_resource type="PackedScene" path="res://scenes/SaltGun.tscn" id="4_saltgun"]
+[ext_resource type="PackedScene" path="res://scenes/Trap.tscn" id="5_trap"]
+[ext_resource type="PackedScene" path="res://scenes/Eye.tscn" id="6_eye"]
+[ext_resource type="PackedScene" path="res://scenes/TrapFactory.tscn" id="7_trapfac"]
+[ext_resource type="PackedScene" path="res://scenes/EyeFactory.tscn" id="8_eyefac"]
+[ext_resource type="PackedScene" path="res://scenes/WarriorFactory.tscn" id="9_warfac"]
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+salt_gun_scene = ExtResource("4_saltgun")
+trap_scene = ExtResource("5_trap")
+eye_scene = ExtResource("6_eye")
+trap_factory_scene = ExtResource("7_trapfac")
+eye_factory_scene = ExtResource("8_eyefac")
+warrior_factory_scene = ExtResource("9_warfac")
+
+[node name="WorldEnv" type="WorldEnvironment" parent="."]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 14, 0)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="AmbientLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 12, 6)
+light_energy = 0.4
+omni_range = 50.0
+
+[node name="MapRoot" type="Node3D" parent="."]
+
+[node name="IsometricCamera" type="Camera3D" parent="."]
+transform = Transform3D(0.707107, -0.408248, 0.57735, 0, 0.816497, 0.57735, -0.707107, -0.408248, 0.57735, 25, 20, 25)
+projection = 1
+size = 20.0
+near = 0.1
+far = 200.0
+
+[node name="Spawner" type="Node3D" parent="."]
+script = ExtResource("2_spawner")
+snail_scene = ExtResource("3_snail")
+
+[node name="PlacementGhost" type="Node3D" parent="."]
+visible = false
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="HUD" type="Control" parent="UI"]
+anchor_right = 1.0
+anchor_bottom = 0.0
+
+[node name="TopBar" type="HBoxContainer" parent="UI/HUD"]
+anchor_right = 1.0
+offset_top = 4.0
+offset_bottom = 48.0
+theme_override_constants/separation = 22
+
+[node name="WaveLabel" type="Label" parent="UI/HUD/TopBar"]
+custom_minimum_size = Vector2(120, 0)
+text = "Wave 0"
+theme_override_font_sizes/font_size = 20
+vertical_alignment = 1
+
+[node name="ScoreLabel" type="Label" parent="UI/HUD/TopBar"]
+custom_minimum_size = Vector2(150, 0)
+text = "Score: 0"
+theme_override_font_sizes/font_size = 20
+vertical_alignment = 1
+
+[node name="Hearts" type="HBoxContainer" parent="UI/HUD/TopBar"]
+theme_override_constants/separation = 4
+
+[node name="Heart1" type="Label" parent="UI/HUD/TopBar/Hearts"]
+text = "❤"
+theme_override_font_sizes/font_size = 22
+modulate = Color(1, 0.15, 0.15, 1)
+
+[node name="Heart2" type="Label" parent="UI/HUD/TopBar/Hearts"]
+text = "❤"
+theme_override_font_sizes/font_size = 22
+modulate = Color(1, 0.15, 0.15, 1)
+
+[node name="Heart3" type="Label" parent="UI/HUD/TopBar/Hearts"]
+text = "❤"
+theme_override_font_sizes/font_size = 22
+modulate = Color(1, 0.15, 0.15, 1)
+
+[node name="Heart4" type="Label" parent="UI/HUD/TopBar/Hearts"]
+text = "❤"
+theme_override_font_sizes/font_size = 22
+modulate = Color(1, 0.15, 0.15, 1)
+
+[node name="Heart5" type="Label" parent="UI/HUD/TopBar/Hearts"]
+text = "❤"
+theme_override_font_sizes/font_size = 22
+modulate = Color(1, 0.15, 0.15, 1)
+
+[node name="GoldLabel" type="Label" parent="UI/HUD/TopBar"]
+custom_minimum_size = Vector2(120, 0)
+text = "💰 150"
+theme_override_font_sizes/font_size = 20
+vertical_alignment = 1
+
+[node name="MessageLabel" type="Label" parent="UI/HUD"]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.0
+anchor_bottom = 0.0
+offset_left = -260.0
+offset_right = 260.0
+offset_top = 52.0
+offset_bottom = 80.0
+text = ""
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+
+[node name="ToolBar" type="HBoxContainer" parent="UI"]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -64.0
+offset_bottom = -4.0
+theme_override_constants/separation = 10
+
+[node name="WeaponDropdown" type="OptionButton" parent="UI/ToolBar"]
+custom_minimum_size = Vector2(280, 50)
+theme_override_font_sizes/font_size = 15
+
+[node name="WeaponDesc" type="Label" parent="UI/ToolBar"]
+custom_minimum_size = Vector2(300, 0)
+text = "Select a weapon to place"
+theme_override_font_sizes/font_size = 14
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="CountdownLabel" type="Label" parent="UI/ToolBar"]
+custom_minimum_size = Vector2(80, 50)
+text = ""
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BtnPause" type="Button" parent="UI/ToolBar"]
+custom_minimum_size = Vector2(80, 50)
+text = "⏸ Pause"
+theme_override_font_sizes/font_size = 15
+
+[node name="BtnHome" type="Button" parent="UI/ToolBar"]
+custom_minimum_size = Vector2(80, 50)
+text = "🏠 Menu"
+theme_override_font_sizes/font_size = 15
+
+[node name="Joystick" type="Control" parent="UI"]
+script = ExtResource("10_joystick")
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -168.0
+offset_right = 168.0
+offset_bottom = -68.0
+mouse_filter = 0
+
+[node name="Base" type="Panel" parent="UI/Joystick"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+self_modulate = Color(1, 1, 1, 0.22)
+
+[node name="BaseRing" type="Panel" parent="UI/Joystick"]
+anchor_left = 0.05
+anchor_top = 0.05
+anchor_right = 0.95
+anchor_bottom = 0.95
+self_modulate = Color(0.85, 0.85, 1.0, 0.35)
+
+[node name="Knob" type="Panel" parent="UI/Joystick"]
+offset_left = 44.0
+offset_top = 44.0
+offset_right = 112.0
+offset_bottom = 112.0
+self_modulate = Color(0.8, 0.85, 1.0, 0.75)
+
+[node name="WaveOverlay" type="Control" parent="UI"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+visible = false
+
+[node name="BannerLeft" type="ColorRect" parent="UI/WaveOverlay"]
+color = Color(0.8, 0.1, 0.05, 0.92)
+size = Vector2(640, 400)
+
+[node name="BannerRight" type="ColorRect" parent="UI/WaveOverlay"]
+color = Color(0.05, 0.1, 0.8, 0.92)
+size = Vector2(640, 400)
+
+[node name="Flash" type="ColorRect" parent="UI/WaveOverlay"]
+color = Color(1, 1, 1, 0)
+size = Vector2(1280, 720)
+
+[node name="WaveLabel" type="Label" parent="UI/WaveOverlay"]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -180.0
+offset_right = 180.0
+offset_top = -45.0
+offset_bottom = 45.0
+text = "Wave 1"
+theme_override_font_sizes/font_size = 64
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="WinPanel" type="Control" parent="UI"]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_right = 200.0
+offset_top = -160.0
+offset_bottom = 160.0
+visible = false
+
+[node name="BG" type="ColorRect" parent="UI/WinPanel"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.05, 0.35, 0.05, 0.94)
+
+[node name="VBox" type="VBoxContainer" parent="UI/WinPanel"]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_right = 150.0
+offset_top = -100.0
+offset_bottom = 100.0
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="UI/WinPanel/VBox"]
+text = "🎉 Vitória!"
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 1
+
+[node name="ScoreLabel" type="Label" parent="UI/WinPanel/VBox"]
+text = "Score: 0"
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="BtnRestart" type="Button" parent="UI/WinPanel/VBox"]
+custom_minimum_size = Vector2(200, 44)
+text = "Jogar Novamente"
+theme_override_font_sizes/font_size = 17
+
+[node name="BtnMenu" type="Button" parent="UI/WinPanel/VBox"]
+custom_minimum_size = Vector2(200, 44)
+text = "Menu"
+theme_override_font_sizes/font_size = 17
+
+[node name="LosePanel" type="Control" parent="UI"]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_right = 200.0
+offset_top = -160.0
+offset_bottom = 160.0
+visible = false
+
+[node name="BG" type="ColorRect" parent="UI/LosePanel"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.35, 0.05, 0.05, 0.94)
+
+[node name="VBox" type="VBoxContainer" parent="UI/LosePanel"]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_right = 150.0
+offset_top = -100.0
+offset_bottom = 100.0
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="UI/LosePanel/VBox"]
+text = "🐌 Derrota!"
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 1
+
+[node name="ScoreLabel" type="Label" parent="UI/LosePanel/VBox"]
+text = "Score: 0"
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="BtnRestart" type="Button" parent="UI/LosePanel/VBox"]
+custom_minimum_size = Vector2(200, 44)
+text = "Jogar Novamente"
+theme_override_font_sizes/font_size = 17
+
+[node name="BtnMenu" type="Button" parent="UI/LosePanel/VBox"]
+custom_minimum_size = Vector2(200, 44)
+text = "Menu"
+theme_override_font_sizes/font_size = 17
