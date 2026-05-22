@@ -1,40 +1,97 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/SaltWarrior.gd" id="1_warrior"]
 
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
-radius = 0.22
-height = 0.55
+; --- Body: wide at base, tapers toward top ---
+[sub_resource type="CylinderMesh" id="CylinderMesh_body"]
+top_radius = 0.15
+bottom_radius = 0.21
+height = 0.50
 
-[sub_resource type="StandardMaterial3D" id="Mat_warrior"]
-albedo_color = Color(0.85, 0.85, 0.90, 1)
-roughness = 0.5
-metallic = 0.5
+[sub_resource type="StandardMaterial3D" id="Mat_white"]
+albedo_color = Color(0.94, 0.94, 0.97, 1)
+roughness = 0.22
+metallic = 0.06
 
-[sub_resource type="BoxMesh" id="BoxMesh_pack"]
-size = Vector3(0.28, 0.22, 0.12)
+; --- Neck: narrow transition segment ---
+[sub_resource type="CylinderMesh" id="CylinderMesh_neck"]
+top_radius = 0.105
+bottom_radius = 0.135
+height = 0.08
 
-[sub_resource type="StandardMaterial3D" id="Mat_pack"]
-albedo_color = Color(0.55, 0.35, 0.18, 1)
-roughness = 0.85
+; --- Cap band: flat silver cylinder ---
+[sub_resource type="CylinderMesh" id="CylinderMesh_cap"]
+top_radius = 0.118
+bottom_radius = 0.118
+height = 0.055
 
+[sub_resource type="StandardMaterial3D" id="Mat_silver"]
+albedo_color = Color(0.76, 0.76, 0.79, 1)
+roughness = 0.18
+metallic = 0.88
+
+; --- Cap dome ---
+[sub_resource type="SphereMesh" id="SphereMesh_dome"]
+radius = 0.105
+height = 0.115
+
+; --- Holes on top (reused mesh, dark mat) ---
+[sub_resource type="SphereMesh" id="SphereMesh_hole"]
+radius = 0.026
+height = 0.052
+
+[sub_resource type="StandardMaterial3D" id="Mat_hole"]
+albedo_color = Color(0.10, 0.10, 0.12, 1)
+roughness = 0.9
+
+; --- Collision ---
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_warrior"]
-radius = 0.22
-height = 0.55
+radius = 0.20
+height = 0.28
 
 [node name="SaltWarrior" type="Node3D"]
 script = ExtResource("1_warrior")
 
+; Body — spans y 0.00 → 0.50, centred at y=0.25
 [node name="WarriorMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
-mesh = SubResource("CapsuleMesh_body")
-material_override = SubResource("Mat_warrior")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+mesh = SubResource("CylinderMesh_body")
+material_override = SubResource("Mat_white")
 
-[node name="SaltPack" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0.16)
-mesh = SubResource("BoxMesh_pack")
-material_override = SubResource("Mat_pack")
+; Neck — spans y 0.50 → 0.58, centred at y=0.54
+[node name="Neck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.54, 0)
+mesh = SubResource("CylinderMesh_neck")
+material_override = SubResource("Mat_white")
+
+; Cap band — spans y 0.58 → 0.635, centred at y=0.6075
+[node name="CapBand" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.608, 0)
+mesh = SubResource("CylinderMesh_cap")
+material_override = SubResource("Mat_silver")
+
+; Dome — centred at y=0.66, top at ~y=0.718
+[node name="CapDome" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.660, 0)
+mesh = SubResource("SphereMesh_dome")
+material_override = SubResource("Mat_silver")
+
+; Three holes in a triangle on dome top
+[node name="Hole1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.042, 0.700, 0.042)
+mesh = SubResource("SphereMesh_hole")
+material_override = SubResource("Mat_hole")
+
+[node name="Hole2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.042, 0.700, 0.042)
+mesh = SubResource("SphereMesh_hole")
+material_override = SubResource("Mat_hole")
+
+[node name="Hole3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.700, -0.054)
+mesh = SubResource("SphereMesh_hole")
+material_override = SubResource("Mat_hole")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
 shape = SubResource("CapsuleShape3D_warrior")

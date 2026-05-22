@@ -30,6 +30,53 @@ func _ready() -> void:
 	$RangeArea/CollisionShape3D.shape = shape
 	range_area.body_entered.connect(_on_body_entered)
 	range_area.body_exited.connect(_on_body_exited)
+	_randomize_iris_color()
+	_add_eyelashes()
+
+func _randomize_iris_color() -> void:
+	var palette: Array = [
+		Color(0.35, 0.22, 0.10, 1),   # brown
+		Color(0.08, 0.05, 0.03, 1),   # black
+		Color(0.72, 0.50, 0.25, 1),   # light brown
+		Color(0.18, 0.55, 0.22, 1),   # green
+		Color(0.10, 0.40, 0.90, 1),   # blue
+	]
+	var iris_col: Color = palette[randi() % palette.size()]
+	var iris_mesh: MeshInstance3D = $EyeMesh/Iris
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color               = iris_col
+	mat.emission_enabled           = true
+	mat.emission                   = iris_col * 0.45
+	mat.emission_energy_multiplier = 0.8
+	mat.roughness                  = 0.12
+	iris_mesh.material_override    = mat
+
+func _add_eyelashes() -> void:
+	# Place lashes around the upper arc of the eyeball (angles -70° to +70° from top)
+	var lash_mat := StandardMaterial3D.new()
+	lash_mat.albedo_color = Color(0.06, 0.04, 0.03, 1)
+	lash_mat.roughness    = 0.9
+	var eyeball_r: float  = 0.32
+	var lash_count: int   = 9
+	var angle_spread: float = deg_to_rad(140.0)  # total arc
+	var angle_start:  float = deg_to_rad(-70.0)  # left of top
+	for i: int in lash_count:
+		var t: float  = float(i) / float(lash_count - 1)
+		var ang: float = angle_start + t * angle_spread  # angle in XY plane from top
+		# Attach lash on the front face (+Z hemisphere), top arc
+		var sx: float = sin(ang) * eyeball_r
+		var sy: float = cos(ang) * eyeball_r
+		var lash_len: float = randf_range(0.11, 0.17)
+		var lash := MeshInstance3D.new()
+		var bm   := BoxMesh.new()
+		bm.size = Vector3(0.03, lash_len, 0.03)
+		lash.mesh = bm
+		lash.material_override = lash_mat
+		# Position: on eyeball surface at front, angled outward from centre
+		var tilt_out: float = deg_to_rad(25.0)  # flare outward
+		lash.position = Vector3(sx, sy + lash_len * 0.5 + 0.04, 0.29)
+		lash.rotation_degrees = Vector3(0.0, 0.0, -rad_to_deg(ang) + randf_range(-8.0, 8.0))
+		$EyeMesh.add_child(lash)
 
 func _process(delta: float) -> void:
 	if is_expired:
@@ -128,9 +175,61 @@ func _update_tears(delta: float) -> void:
 			_tears.erase(tear_data)
 
 func _expire() -> void:
+	if is_expired:
+		return
 	is_expired = true
 	remove_from_group("crying_eyes")
-	queue_free()
+	for tear_data in _tears:
+		if is_instance_valid(tear_data["node"]):
+			tear_data["node"].queue_free()
+	_tears.clear()
+	_play_death_animation()
+
+func _play_death_animation() -> void:
+	# Assign fresh transparent materials so we can tween colour + alpha
+	var eb_mat := StandardMaterial3D.new()
+	eb_mat.albedo_color = Color(0.95, 0.95, 0.95, 1)
+	eb_mat.roughness    = 0.05
+	eb_mat.metallic     = 0.10
+	eb_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	$EyeMesh/Eyeball.material_override = eb_mat
+
+	var pu_mat := StandardMaterial3D.new()
+	pu_mat.albedo_color = Color(0.02, 0.02, 0.02, 1)
+	pu_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	$EyeMesh/Pupil.material_override = pu_mat
+
+	# Iris was set by _randomize_iris_color — duplicate so we own it
+	var ir_mat: StandardMaterial3D
+	if $EyeMesh/Iris.material_override:
+		ir_mat = ($EyeMesh/Iris.material_override as StandardMaterial3D).duplicate()
+	else:
+		ir_mat = StandardMaterial3D.new()
+		ir_mat.albedo_color = Color(0.1, 0.4, 0.9, 1)
+	ir_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	$EyeMesh/Iris.material_override = ir_mat
+
+	var tw := create_tween()
+	# Phase 1: flash red (0.20s)
+	tw.set_parallel(true)
+	tw.tween_property($EyeMesh/Eyeball, "material_override:albedo_color",
+		Color(0.92, 0.06, 0.06, 1), 0.20)
+	tw.tween_property($EyeMesh/Iris, "material_override:albedo_color",
+		Color(0.80, 0.00, 0.00, 1), 0.20)
+	tw.set_parallel(false)
+	# Phase 2: squint/close (scale EyeMesh Y → near 0) (0.25s)
+	tw.tween_property($EyeMesh, "scale", Vector3(1.0, 0.05, 1.0), 0.25) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	# Phase 3: fade to transparent (0.35s)
+	tw.set_parallel(true)
+	tw.tween_property($EyeMesh/Eyeball, "material_override:albedo_color",
+		Color(0.92, 0.06, 0.06, 0.0), 0.35)
+	tw.tween_property($EyeMesh/Iris, "material_override:albedo_color",
+		Color(0.80, 0.00, 0.00, 0.0), 0.35)
+	tw.tween_property($EyeMesh/Pupil, "material_override:albedo_color",
+		Color(0.02, 0.02, 0.02, 0.0), 0.35)
+	tw.set_parallel(false)
+	tw.tween_callback(queue_free)
 
 func _on_body_entered(body: Node3D) -> void:
 	if body.is_in_group("snails"):

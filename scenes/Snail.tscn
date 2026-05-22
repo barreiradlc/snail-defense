@@ -1,192 +1,227 @@
-[gd_scene load_steps=28 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" uid="uid://cvdrivk7cx3s6" path="res://scripts/snail.gd" id="1_snail"]
 
-[sub_resource type="CapsuleMesh" id="CM_body"]
-radius = 0.28
-height = 0.72
-
+; ── Materials ──────────────────────────────────────────────────────────────────
 [sub_resource type="StandardMaterial3D" id="Mat_body"]
-albedo_color = Color(0.62, 0.82, 0.38, 1)
-roughness = 0.55
+albedo_color = Color(0.84, 0.74, 0.54, 1)
+roughness = 0.72
 
-[sub_resource type="CylinderMesh" id="CM_belly"]
-top_radius = 0.26
-bottom_radius = 0.30
-height = 0.06
-radial_segments = 10
+[sub_resource type="StandardMaterial3D" id="Mat_shell"]
+albedo_color = Color(0.54, 0.34, 0.14, 1)
+roughness = 0.62
 
-[sub_resource type="StandardMaterial3D" id="Mat_belly"]
-albedo_color = Color(0.88, 0.90, 0.62, 1)
-roughness = 0.65
-
-[sub_resource type="SphereMesh" id="SM_head"]
-radius = 0.22
-height = 0.44
-radial_segments = 10
-rings = 6
-
-[sub_resource type="StandardMaterial3D" id="Mat_head"]
-albedo_color = Color(0.60, 0.80, 0.35, 1)
-roughness = 0.52
-
-[sub_resource type="CylinderMesh" id="CM_stalk"]
-top_radius = 0.035
-bottom_radius = 0.045
-height = 0.22
-radial_segments = 6
-
-[sub_resource type="StandardMaterial3D" id="Mat_stalk"]
-albedo_color = Color(0.52, 0.72, 0.28, 1)
-roughness = 0.6
-
-[sub_resource type="SphereMesh" id="SM_eye"]
-radius = 0.07
-height = 0.14
-radial_segments = 8
+[sub_resource type="StandardMaterial3D" id="Mat_shell_band"]
+albedo_color = Color(0.76, 0.56, 0.28, 1)
+roughness = 0.58
 
 [sub_resource type="StandardMaterial3D" id="Mat_eye_white"]
-albedo_color = Color(0.95, 0.95, 0.95, 1)
-roughness = 0.2
-
-[sub_resource type="SphereMesh" id="SM_pupil"]
-radius = 0.04
-height = 0.08
-radial_segments = 6
+albedo_color = Color(0.96, 0.96, 0.96, 1)
+roughness = 0.18
 
 [sub_resource type="StandardMaterial3D" id="Mat_pupil"]
-albedo_color = Color(0.05, 0.05, 0.05, 1)
-roughness = 0.1
-
-[sub_resource type="CylinderMesh" id="CM_tail"]
-top_radius = 0.0
-bottom_radius = 0.16
-height = 0.22
-radial_segments = 8
-
-[sub_resource type="StandardMaterial3D" id="Mat_tail"]
-albedo_color = Color(0.55, 0.75, 0.30, 1)
-roughness = 0.60
-
-[sub_resource type="SphereMesh" id="SM_smile"]
-radius = 0.025
-height = 0.05
+albedo_color = Color(0.05, 0.05, 0.06, 1)
+roughness = 0.10
 
 [sub_resource type="StandardMaterial3D" id="Mat_smile"]
-albedo_color = Color(0.25, 0.45, 0.10, 1)
-roughness = 0.8
-
-[sub_resource type="SphereMesh" id="SM_blush"]
-radius = 0.055
-height = 0.11
-radial_segments = 8
+albedo_color = Color(0.28, 0.12, 0.05, 1)
+roughness = 0.85
 
 [sub_resource type="StandardMaterial3D" id="Mat_blush"]
 albedo_color = Color(0.95, 0.55, 0.55, 0.70)
 transparency = 1
 roughness = 0.9
 
-[sub_resource type="BoxMesh" id="BM_hpbg"]
-size = Vector3(0.7, 0.07, 0.04)
-
 [sub_resource type="StandardMaterial3D" id="Mat_hpbg"]
 albedo_color = Color(0.18, 0.04, 0.04, 1)
-
-[sub_resource type="BoxMesh" id="BM_hpfill"]
-size = Vector3(0.7, 0.07, 0.04)
 
 [sub_resource type="StandardMaterial3D" id="Mat_hpfill"]
 albedo_color = Color(0.12, 0.88, 0.12, 1)
 
+; ── Meshes ─────────────────────────────────────────────────────────────────────
+
+; Foot — sphere scaled flat and wide via node transform
+[sub_resource type="SphereMesh" id="SM_foot"]
+radius = 0.30
+height = 0.60
+radial_segments = 16
+rings = 8
+
+; Shell dome
+[sub_resource type="SphereMesh" id="SM_shell"]
+radius = 0.34
+height = 0.68
+radial_segments = 18
+rings = 12
+
+; Shell spiral ridge (torus)
+[sub_resource type="TorusMesh" id="TM_ridge"]
+inner_radius = 0.22
+outer_radius = 0.30
+rings = 24
+ring_segments = 8
+
+; Shell tip nub
+[sub_resource type="SphereMesh" id="SM_nub"]
+radius = 0.092
+height = 0.184
+radial_segments = 8
+
+; Head
+[sub_resource type="SphereMesh" id="SM_head"]
+radius = 0.21
+height = 0.42
+radial_segments = 14
+rings = 10
+
+; Eye stalk
+[sub_resource type="CylinderMesh" id="CM_stalk"]
+top_radius = 0.028
+bottom_radius = 0.040
+height = 0.28
+radial_segments = 6
+
+; Eyeball white
+[sub_resource type="SphereMesh" id="SM_eye"]
+radius = 0.080
+height = 0.160
+radial_segments = 10
+
+; Pupil
+[sub_resource type="SphereMesh" id="SM_pupil_m"]
+radius = 0.048
+height = 0.096
+radial_segments = 8
+
+; Smile dots
+[sub_resource type="SphereMesh" id="SM_smile_m"]
+radius = 0.022
+height = 0.044
+
+; Blush cheeks
+[sub_resource type="SphereMesh" id="SM_blush_m"]
+radius = 0.060
+height = 0.120
+radial_segments = 8
+
+; Health bar
+[sub_resource type="BoxMesh" id="BM_hpbg"]
+size = Vector3(0.7, 0.07, 0.04)
+
+[sub_resource type="BoxMesh" id="BM_hpfill"]
+size = Vector3(0.7, 0.07, 0.04)
+
+; Collision
 [sub_resource type="CapsuleShape3D" id="Col_snail"]
 radius = 0.30
-height = 0.70
+height = 0.55
 
+; ── Scene tree ─────────────────────────────────────────────────────────────────
 [node name="Snail" type="CharacterBody3D"]
 script = ExtResource("1_snail")
 
+; Foot/body: flat wide oval (x1.45, y0.42, z1.80 scale on sphere r=0.30)
 [node name="SnailMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.38, -0.925, 0, 0.925, 0.38, 0, 0.13, 0.05)
-mesh = SubResource("CM_body")
+transform = Transform3D(1.45, 0, 0, 0, 0.42, 0, 0, 0, 1.80, 0, 0.076, 0.04)
+mesh = SubResource("SM_foot")
 material_override = SubResource("Mat_body")
 
-[node name="Belly" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
-mesh = SubResource("CM_belly")
-material_override = SubResource("Mat_belly")
+; Large shell dome on the rear of the body
+[node name="Shell" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.40, 0.18)
+mesh = SubResource("SM_shell")
+material_override = SubResource("Mat_shell")
 
+; Spiral ridge torus tilted ~35 deg forward on X
+[node name="ShellRidge" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.819, 0.574, 0, -0.574, 0.819, 0, 0.40, 0.18)
+mesh = SubResource("TM_ridge")
+material_override = SubResource("Mat_shell_band")
+
+; Nub at the top-back apex of the spiral
+[node name="ShellNub" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.73, 0.40)
+mesh = SubResource("SM_nub")
+material_override = SubResource("Mat_shell_band")
+
+; Round head at the front
 [node name="Head" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.20, -0.34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, -0.37)
 mesh = SubResource("SM_head")
-material_override = SubResource("Mat_head")
+material_override = SubResource("Mat_body")
 
-[node name="Tail" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0.11, 0.38)
-mesh = SubResource("CM_tail")
-material_override = SubResource("Mat_tail")
-
+; ── Left eye stalk ─────────────────────────────────────────────────────────────
 [node name="EyeStalkL" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.10, 0.22, -0.36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.095, 0.27, -0.43)
 
 [node name="Stalk" type="MeshInstance3D" parent="EyeStalkL"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
 mesh = SubResource("CM_stalk")
-material_override = SubResource("Mat_stalk")
+material_override = SubResource("Mat_body")
 
 [node name="Eyeball" type="MeshInstance3D" parent="EyeStalkL"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.30, 0)
 mesh = SubResource("SM_eye")
 material_override = SubResource("Mat_eye_white")
 
 [node name="Pupil" type="MeshInstance3D" parent="EyeStalkL"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, -0.055)
-mesh = SubResource("SM_pupil")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.30, -0.064)
+mesh = SubResource("SM_pupil_m")
 material_override = SubResource("Mat_pupil")
 
+; ── Right eye stalk ────────────────────────────────────────────────────────────
 [node name="EyeStalkR" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.10, 0.22, -0.36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.095, 0.27, -0.43)
 
 [node name="Stalk" type="MeshInstance3D" parent="EyeStalkR"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
 mesh = SubResource("CM_stalk")
-material_override = SubResource("Mat_stalk")
+material_override = SubResource("Mat_body")
 
 [node name="Eyeball" type="MeshInstance3D" parent="EyeStalkR"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.30, 0)
 mesh = SubResource("SM_eye")
 material_override = SubResource("Mat_eye_white")
 
 [node name="Pupil" type="MeshInstance3D" parent="EyeStalkR"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, -0.055)
-mesh = SubResource("SM_pupil")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.30, -0.064)
+mesh = SubResource("SM_pupil_m")
 material_override = SubResource("Mat_pupil")
 
+; ── Smile (3-dot arc) ──────────────────────────────────────────────────────────
 [node name="SmileL" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.16, -0.53)
-mesh = SubResource("SM_smile")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.082, 0.19, -0.56)
+mesh = SubResource("SM_smile_m")
+material_override = SubResource("Mat_smile")
+
+[node name="SmileM" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, -0.57)
+mesh = SubResource("SM_smile_m")
 material_override = SubResource("Mat_smile")
 
 [node name="SmileR" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.16, -0.53)
-mesh = SubResource("SM_smile")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.082, 0.19, -0.56)
+mesh = SubResource("SM_smile_m")
 material_override = SubResource("Mat_smile")
 
+; ── Blush cheeks ───────────────────────────────────────────────────────────────
 [node name="BlushL" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 0.18, -0.40)
-mesh = SubResource("SM_blush")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.185, 0.24, -0.49)
+mesh = SubResource("SM_blush_m")
 material_override = SubResource("Mat_blush")
 
 [node name="BlushR" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, 0.18, -0.40)
-mesh = SubResource("SM_blush")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.185, 0.24, -0.49)
+mesh = SubResource("SM_blush_m")
 material_override = SubResource("Mat_blush")
 
+; ── Physics / UI ───────────────────────────────────────────────────────────────
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.20, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.30, 0)
 shape = SubResource("Col_snail")
 
 [node name="HealthBar" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
 
 [node name="Background" type="MeshInstance3D" parent="HealthBar"]
 mesh = SubResource("BM_hpbg")

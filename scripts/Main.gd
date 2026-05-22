@@ -41,7 +41,7 @@ const FOOTPRINTS: Dictionary = {
 }
 # SALT_GUN=1 on grass, TRAP=2 on path, rest on grass
 const NEEDS_PATH: Dictionary        = { 1: false, 2: true,  3: false, 4: false, 5: false, 6: false }
-const ADJACENT_TO_PATH: Dictionary  = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: true  }
+const ADJACENT_TO_PATH: Dictionary  = { 1: false, 2: false, 3: false, 4: true,  5: false, 6: true  }
 const COSTS:      Dictionary = { 1: 60,    2: 30,   3: 80,    4: 100,   5: 120,  6: 90    }
 const WPN_NAMES := [
 	"Salt Gun", "Salt Trap", "Crying Eye",
@@ -167,26 +167,34 @@ func _build_map() -> void:
 	spawner.global_position = game_ref.path_points[0]
 	_center_camera()
 
-func _make_tile(tile_type: int) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(game_ref.GRID - 0.06, 0.2, game_ref.GRID - 0.06)
+func _make_tile(tile_type: int) -> Node3D:
+	var root := Node3D.new()
+
+	# ── Base slab ─────────────────────────────────────────────────────────────
+	var mi  := MeshInstance3D.new()
+	var bm  := BoxMesh.new()
+	bm.size = Vector3(game_ref.GRID - 0.06, 0.20, game_ref.GRID - 0.06)
 	mi.mesh = bm
-	var mat := StandardMaterial3D.new()
-	mat.roughness = 0.88
+	var base_mat := StandardMaterial3D.new()
+	base_mat.roughness = 0.90
 	match tile_type:
 		MapGenerator.TileType.GRASS:
-			mat.albedo_color = Color(0.28, 0.56, 0.20)
+			base_mat.albedo_color = Color(0.22, 0.50, 0.15)
 		MapGenerator.TileType.DIRT:
-			mat.albedo_color = Color(0.62, 0.48, 0.32)
-		MapGenerator.TileType.WATER:
-			mat.albedo_color = Color(0.20, 0.45, 0.75)
+			base_mat.albedo_color = Color(0.55, 0.40, 0.25)
+		MapGenerator.TileType.ROCK:
+			base_mat.albedo_color = Color(0.42, 0.40, 0.38)
+			base_mat.metallic     = 0.08
+			base_mat.roughness    = 0.82
 		MapGenerator.TileType.PATH:
-			mat.albedo_color = Color(0.78, 0.58, 0.25)
-			mat.emission_enabled = true
-			mat.emission = Color(0.5, 0.35, 0.05)
-			mat.emission_energy_multiplier = 0.18
-	mi.material_override = mat
+			base_mat.albedo_color = Color(0.76, 0.56, 0.22)
+			base_mat.emission_enabled = true
+			base_mat.emission = Color(0.45, 0.28, 0.04)
+			base_mat.emission_energy_multiplier = 0.18
+	mi.material_override = base_mat
+	root.add_child(mi)
+
+	# ── Collision ─────────────────────────────────────────────────────────────
 	var sb := StaticBody3D.new()
 	var cs := CollisionShape3D.new()
 	var bs := BoxShape3D.new()
@@ -194,7 +202,132 @@ func _make_tile(tile_type: int) -> MeshInstance3D:
 	cs.shape = bs
 	sb.add_child(cs)
 	mi.add_child(sb)
-	return mi
+
+	# ── Procedural surface details ─────────────────────────────────────────────
+	match tile_type:
+		MapGenerator.TileType.GRASS:
+			_add_grass_blades(root)
+		MapGenerator.TileType.DIRT:
+			_add_dirt_pebbles(root)
+		MapGenerator.TileType.ROCK:
+			_add_rock_details(root)
+		MapGenerator.TileType.PATH:
+			_add_path_stones(root)
+	return root
+
+func _add_grass_blades(root: Node3D) -> void:
+	var blade_mat := StandardMaterial3D.new()
+	blade_mat.albedo_color = Color(0.30, 0.65, 0.18)
+	blade_mat.roughness    = 0.80
+	blade_mat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	# Spawn 7-11 grass blades per tile; each is a thin tapered box, tinted varied
+	var count: int = randi_range(7, 11)
+	var half: float = game_ref.GRID * 0.44
+	for _i in count:
+		var blade := MeshInstance3D.new()
+		var bm2   := BoxMesh.new()
+		var h: float  = randf_range(0.18, 0.36)
+		bm2.size = Vector3(randf_range(0.04, 0.09), h, 0.03)
+		blade.mesh = bm2
+		var bm_mat := blade_mat.duplicate() as StandardMaterial3D
+		var g: float = randf_range(0.50, 0.72)
+		bm_mat.albedo_color = Color(0.16 + randf() * 0.16, g, 0.14 + randf() * 0.10)
+		blade.material_override = bm_mat
+		var px: float = randf_range(-half, half)
+		var pz: float = randf_range(-half, half)
+		blade.position = Vector3(px, 0.10 + h * 0.5, pz)
+		blade.rotation_degrees.y = randf_range(0, 360)
+		blade.rotation_degrees.z = randf_range(-18, 18)  # natural lean
+		root.add_child(blade)
+		# Animate wind: tween lean back and forth forever
+		var tw := blade.create_tween().set_loops()
+		var lean_a: float = randf_range(-22, -8)
+		var lean_b: float = randf_range(8, 22)
+		var spd:    float = randf_range(0.8, 1.6)
+		tw.tween_property(blade, "rotation_degrees:z", lean_a, spd) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_property(blade, "rotation_degrees:z", lean_b, spd) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+func _add_dirt_pebbles(root: Node3D) -> void:
+	var count: int  = randi_range(4, 7)
+	var half: float = game_ref.GRID * 0.40
+	for _i in count:
+		var peb   := MeshInstance3D.new()
+		var sm    := SphereMesh.new()
+		var r: float = randf_range(0.045, 0.10)
+		sm.radius = r
+		sm.height = r * randf_range(0.7, 1.2)
+		sm.radial_segments = 6
+		sm.rings           = 4
+		peb.mesh  = sm
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(
+			randf_range(0.44, 0.62),
+			randf_range(0.32, 0.46),
+			randf_range(0.18, 0.30))
+		mat.roughness = 0.92
+		peb.material_override = mat
+		peb.position = Vector3(
+			randf_range(-half, half),
+			0.10 + r * 0.5,
+			randf_range(-half, half))
+		peb.rotation_degrees = Vector3(randf()*30, randf()*360, randf()*30)
+		root.add_child(peb)
+
+func _add_rock_details(root: Node3D) -> void:
+	# 2-4 angular boulder lumps on the rock tile
+	var count: int  = randi_range(2, 4)
+	var half: float = game_ref.GRID * 0.38
+	for _i in count:
+		var chunk  := MeshInstance3D.new()
+		var bm3    := BoxMesh.new()
+		bm3.size = Vector3(
+			randf_range(0.22, 0.50),
+			randf_range(0.10, 0.22),
+			randf_range(0.18, 0.44))
+		chunk.mesh = bm3
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(
+			randf_range(0.34, 0.52),
+			randf_range(0.32, 0.50),
+			randf_range(0.30, 0.46))
+		mat.roughness  = randf_range(0.70, 0.88)
+		mat.metallic   = randf_range(0.05, 0.18)
+		chunk.material_override = mat
+		chunk.position = Vector3(
+			randf_range(-half, half),
+			0.10 + bm3.size.y * 0.5,
+			randf_range(-half, half))
+		chunk.rotation_degrees.y = randf_range(0, 360)
+		chunk.rotation_degrees.x = randf_range(-15, 15)
+		root.add_child(chunk)
+
+func _add_path_stones(root: Node3D) -> void:
+	# Scattered flat cobble squares along path tiles
+	var count: int  = randi_range(3, 5)
+	var half: float = game_ref.GRID * 0.40
+	for _i in count:
+		var stone  := MeshInstance3D.new()
+		var bm4    := BoxMesh.new()
+		bm4.size = Vector3(
+			randf_range(0.18, 0.38),
+			0.032,
+			randf_range(0.14, 0.30))
+		stone.mesh = bm4
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(
+			randf_range(0.68, 0.82),
+			randf_range(0.50, 0.64),
+			randf_range(0.18, 0.28))
+		mat.roughness = 0.80
+		stone.material_override = mat
+		stone.position = Vector3(
+			randf_range(-half, half),
+			0.102,
+			randf_range(-half, half))
+		stone.rotation_degrees.y = randf_range(0, 360)
+		root.add_child(stone)
 
 func _place_lettuce(cell: Vector2i) -> void:
 	if is_instance_valid(_lettuce_node):
@@ -247,10 +380,9 @@ func _refresh_ghost_shape() -> void:
 		placement_ghost.add_child(mi)
 
 func _pan_camera(delta: float) -> void:
-	# Joystick input
+	# Arrow keys / joystick: straight horizontal & vertical pan
 	var dir: Vector2 = joystick.axis if joystick else Vector2.ZERO
 
-	# Keyboard fallback (WASD / arrow keys)
 	if Input.is_action_pressed("ui_left"):  dir.x -= 1.0
 	if Input.is_action_pressed("ui_right"): dir.x += 1.0
 	if Input.is_action_pressed("ui_up"):    dir.y -= 1.0
@@ -259,12 +391,8 @@ func _pan_camera(delta: float) -> void:
 		return
 	dir = dir.normalized()
 
-	# Isometric axes: joystick X pans camera X+Z, joystick Y pans camera Z-X
-	var move: Vector3 = Vector3(
-		(dir.x - dir.y) * 0.707,
-		0.0,
-		(dir.x + dir.y) * 0.707
-	) * CAM_SPEED * delta
+	# Straight axes: X arrow → world X, Y arrow → world Z
+	var move: Vector3 = Vector3(dir.x, 0.0, dir.y) * CAM_SPEED * delta
 
 	var map_cx: float = (game_ref.map_width  - 1) * game_ref.GRID / 2.0
 	var map_cz: float = (game_ref.map_height - 1) * game_ref.GRID / 2.0
@@ -346,7 +474,7 @@ func _try_place() -> void:
 		_show_msg("Not enough gold!")
 		return
 	_do_place(base_cell)
-	_cancel_placement()
+	# Keep mode + ghost active so the player can place more of the same item
 
 func _do_place(base_cell: Vector2i) -> void:
 	var scene: PackedScene

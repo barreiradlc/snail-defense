@@ -1,7 +1,7 @@
 class_name MapGenerator
 extends Node
 
-enum TileType { GRASS, DIRT, WATER, PATH }
+enum TileType { GRASS, DIRT, ROCK, PATH }
 
 static func generate(width: int, height: int) -> Dictionary:
 	var tiles: Array = []
@@ -14,7 +14,7 @@ static func generate(width: int, height: int) -> Dictionary:
 			elif r < 0.80:
 				row.append(TileType.DIRT)
 			else:
-				row.append(TileType.WATER)
+				row.append(TileType.DIRT)
 		tiles.append(row)
 
 	var path := _generate_path(width, height)
@@ -48,7 +48,7 @@ static func extend_map(tiles: Array, path: Array, new_width: int, new_height: in
 			elif r < 0.80:
 				row.append(TileType.DIRT)
 			else:
-				row.append(TileType.WATER)
+				row.append(TileType.ROCK)
 		# Extend path by one step into the new column
 		var last: Vector2i = path[path.size() - 1]
 		var next_row: int  = clamp(last.y + randi_range(-1, 1), 1, new_height - 2)
@@ -66,5 +66,5 @@ static func extend_map(tiles: Array, path: Array, new_width: int, new_height: in
 			elif r < 0.80:
 				new_row.append(TileType.DIRT)
 			else:
-				new_row.append(TileType.WATER)
+				new_row.append(TileType.ROCK)
 		tiles.append(new_row)

@@ -5,7 +5,7 @@ signal died(snail)
 signal reached_lettuce(snail)
 
 enum SnailType { NORMAL, SILVER, GOLDEN }
-enum Trait    { NONE, ARMORED, RUNNER, SHELTERED, WIZARD, LEGGED }
+enum Trait    { NONE, ARMORED, RUNNER, SHELTERED, WIZARD, LEGGED, COOL }
 
 @export var snail_type: SnailType = SnailType.NORMAL
 @export var trait_type: Trait     = Trait.NONE
@@ -40,8 +40,11 @@ const WIZARD_BEAM_INTERVAL: float = 2.2
 const WIZARD_BEAM_RANGE:    float = 10.0
 
 var legged_attack_timer: float = 0.0
+var legged_poke_timer:   float = 0.0
 const LEGGED_ATTACK_INTERVAL: float = 1.8
 const LEGGED_ATTACK_RANGE:    float = 1.2
+const LEGGED_POKE_INTERVAL:   float = 5.0
+const LEGGED_POKE_RANGE:      float = 4.0
 
 var spell_charges: int   = 4
 var bolt_timer:    float = 0.0
@@ -81,6 +84,10 @@ func _apply_visuals() -> void:
 		mat.albedo_color = Color(0.38, 0.62, 0.18, 1)
 		mat.roughness = 0.75
 		_add_legged_cosmetics()
+	elif trait_type == Trait.COOL:
+		mat.albedo_color = Color(0.88, 0.55, 0.18, 1)  # warm orange-tan
+		mat.roughness = 0.70
+		_add_cool_cosmetics()
 	elif snail_type == SnailType.GOLDEN:
 		mat.metallic = 0.3
 		mat.emission_enabled = true
@@ -112,6 +119,7 @@ func _physics_process(delta: float) -> void:
 		_update_wizard_beam(delta)
 	if trait_type == Trait.LEGGED:
 		_update_legged_attack(delta)
+		_update_legged_eye_poke(delta)
 
 func _follow_path(delta: float) -> void:
 	if path_points.size() < 2:
@@ -221,7 +229,7 @@ func _add_wizard_cosmetics() -> void:
 	brim_mesh.height        = 0.04
 	brim.mesh = brim_mesh
 	brim.material_override = hat_mat
-	brim.position = Vector3(0.0, 0.43, -0.30)
+	brim.position = Vector3(0.0, 0.50, -0.37)
 	add_child(brim)
 
 	# Cone
@@ -232,7 +240,7 @@ func _add_wizard_cosmetics() -> void:
 	cone_mesh.height        = 0.42
 	cone.mesh = cone_mesh
 	cone.material_override = hat_mat
-	cone.position = Vector3(0.0, 0.66, -0.30)
+	cone.position = Vector3(0.0, 0.73, -0.37)
 	add_child(cone)
 
 	# Star on hat tip
@@ -247,7 +255,7 @@ func _add_wizard_cosmetics() -> void:
 	star_mat.emission                   = Color(0.9, 0.70, 0.0, 1)
 	star_mat.emission_energy_multiplier = 2.0
 	star.material_override = star_mat
-	star.position = Vector3(0.0, 0.90, -0.30)
+	star.position = Vector3(0.0, 0.98, -0.37)
 	add_child(star)
 
 	# Beard
@@ -260,7 +268,7 @@ func _add_wizard_cosmetics() -> void:
 	beard_mat.albedo_color = Color(0.92, 0.92, 0.86, 1)
 	beard_mat.roughness    = 0.90
 	beard.material_override = beard_mat
-	beard.position = Vector3(0.0, 0.11, -0.47)
+	beard.position = Vector3(0.0, 0.20, -0.55)
 	add_child(beard)
 
 	# Wand rod
@@ -274,7 +282,7 @@ func _add_wizard_cosmetics() -> void:
 	wand_mat.albedo_color = Color(0.50, 0.30, 0.12, 1)
 	wand_mat.roughness    = 0.72
 	wand.material_override = wand_mat
-	wand.position = Vector3(0.28, 0.32, -0.12)
+	wand.position = Vector3(0.28, 0.34, -0.14)
 	wand.rotation = Vector3(0.0, 0.0, deg_to_rad(-30))
 	add_child(wand)
 
@@ -290,7 +298,7 @@ func _add_wizard_cosmetics() -> void:
 	orb_mat.emission                   = Color(0.40, 0.0, 0.90, 1)
 	orb_mat.emission_energy_multiplier = 3.5
 	orb.material_override = orb_mat
-	orb.position = Vector3(0.44, 0.54, -0.12)
+	orb.position = Vector3(0.44, 0.56, -0.14)
 	add_child(orb)
 
 # ── Legged cosmetics ──────────────────────────────────────────────────────────
@@ -327,6 +335,85 @@ func _add_legged_cosmetics() -> void:
 		var ox: float = 0.10 * sign(cfg["pos"].x)
 		foot.position = Vector3(cfg["pos"].x + ox, cfg["pos"].y - 0.16, cfg["pos"].z)
 		add_child(foot)
+
+# ── Cool (sunglasses) cosmetics ──────────────────────────────────────────────
+func _add_cool_cosmetics() -> void:
+	var frame_mat := StandardMaterial3D.new()
+	frame_mat.albedo_color = Color(0.06, 0.06, 0.06, 1)
+	frame_mat.roughness    = 0.30
+	frame_mat.metallic     = 0.55
+
+	var lens_mat := StandardMaterial3D.new()
+	lens_mat.albedo_color = Color(0.05, 0.05, 0.08, 0.82)
+	lens_mat.roughness    = 0.08
+	lens_mat.metallic     = 0.10
+	lens_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+
+	# Left lens
+	var left_lens := MeshInstance3D.new()
+	var lm := CylinderMesh.new()
+	lm.top_radius    = 0.088
+	lm.bottom_radius = 0.088
+	lm.height        = 0.030
+	left_lens.mesh = lm
+	left_lens.material_override = lens_mat
+	left_lens.position = Vector3(-0.12, 0.27, -0.56)
+	left_lens.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+	add_child(left_lens)
+
+	# Right lens
+	var right_lens := MeshInstance3D.new()
+	right_lens.mesh = lm
+	right_lens.material_override = lens_mat
+	right_lens.position = Vector3(0.12, 0.27, -0.56)
+	right_lens.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+	add_child(right_lens)
+
+	# Frame bridge (thin box connecting lenses)
+	var bridge := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.08, 0.018, 0.018)
+	bridge.mesh = bm
+	bridge.material_override = frame_mat
+	bridge.position = Vector3(0.0, 0.27, -0.56)
+	add_child(bridge)
+
+	# Left rim
+	var left_rim := MeshInstance3D.new()
+	var rm := TorusMesh.new()
+	rm.inner_radius = 0.068
+	rm.outer_radius = 0.096
+	left_rim.mesh = rm
+	left_rim.material_override = frame_mat
+	left_rim.position = Vector3(-0.12, 0.27, -0.56)
+	left_rim.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+	add_child(left_rim)
+
+	# Right rim
+	var right_rim := MeshInstance3D.new()
+	right_rim.mesh = rm
+	right_rim.material_override = frame_mat
+	right_rim.position = Vector3(0.12, 0.27, -0.56)
+	right_rim.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+	add_child(right_rim)
+
+	# Left arm
+	var left_arm := MeshInstance3D.new()
+	var am := BoxMesh.new()
+	am.size = Vector3(0.22, 0.014, 0.014)
+	left_arm.mesh = am
+	left_arm.material_override = frame_mat
+	left_arm.position = Vector3(-0.285, 0.27, -0.46)
+	left_arm.rotation_degrees = Vector3(0.0, -25.0, 0.0)
+	add_child(left_arm)
+
+	# Right arm
+	var right_arm := MeshInstance3D.new()
+	right_arm.mesh = am
+	right_arm.material_override = frame_mat
+	right_arm.position = Vector3(0.285, 0.27, -0.46)
+	right_arm.rotation_degrees = Vector3(0.0, 25.0, 0.0)
+	add_child(right_arm)
 
 # ── Wizard beam attack ────────────────────────────────────────────────────────
 func _update_wizard_beam(delta: float) -> void:
@@ -383,3 +470,48 @@ func _update_legged_attack(delta: float) -> void:
 			if global_position.distance_to(w.global_position) < LEGGED_ATTACK_RANGE:
 				if w.has_method("take_damage"):
 					w.take_damage(1)
+func _update_legged_eye_poke(delta: float) -> void:
+	legged_poke_timer -= delta
+	if legged_poke_timer > 0.0:
+		return
+	legged_poke_timer = LEGGED_POKE_INTERVAL
+	var nearest_eye: Node3D = null
+	var best_d: float = LEGGED_POKE_RANGE
+	for e in get_tree().get_nodes_in_group("crying_eyes"):
+		if is_instance_valid(e):
+			var d: float = global_position.distance_to(e.global_position)
+			if d < best_d:
+				best_d = d
+				nearest_eye = e
+	if nearest_eye == null:
+		return
+	_do_poke_animation(nearest_eye)
+
+func _do_poke_animation(eye: Node3D) -> void:
+	var poke := MeshInstance3D.new()
+	var cm   := CapsuleMesh.new()
+	cm.radius = 0.042
+	cm.height = 0.38
+	poke.mesh = cm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.32, 0.52, 0.14, 1)
+	mat.roughness    = 0.80
+	poke.material_override = mat
+	poke.global_position   = global_position + Vector3.UP * 0.30
+	get_tree().current_scene.add_child(poke)
+
+	var start_pos: Vector3 = global_position + Vector3.UP * 0.30
+	var eye_pos:   Vector3 = eye.global_position
+	var tw := create_tween()
+	# Stretch leg toward the eye
+	tw.tween_property(poke, "global_position", eye_pos, 0.22) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	# Trigger the eye's death on contact
+	tw.tween_callback(func():
+		if is_instance_valid(eye) and not eye.is_expired:
+			eye._expire()
+	)
+	# Retract the leg
+	tw.tween_property(poke, "global_position", start_pos, 0.14) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(poke.queue_free)

@@ -61,6 +61,7 @@ func _spawn_snail() -> void:
 		elif r < chance * 3.0:                             snail.trait_type = Snail.Trait.SHELTERED
 		elif _wave >= 4 and r < chance * 3.0 + 0.12:      snail.trait_type = Snail.Trait.WIZARD
 		elif _wave >= 4 and r < chance * 3.0 + 0.24:      snail.trait_type = Snail.Trait.LEGGED
+		elif _wave >= 5 and r < chance * 3.0 + 0.36:      snail.trait_type = Snail.Trait.COOL
 
 	get_tree().current_scene.add_child(snail)
 	snail.global_position = global_position
