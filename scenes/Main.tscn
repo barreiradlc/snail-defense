@@ -54,23 +54,46 @@ visible = false
 anchor_right = 1.0
 anchor_bottom = 0.0
 
+; palette — GRASS_DARK panel background
+[node name="HUDBg" type="ColorRect" parent="UI/HUD"]
+anchor_right = 1.0
+offset_bottom = 56.0
+color = Color(0.09, 0.22, 0.06, 0.93)
+mouse_filter = 2
+
+; palette — PATH_GOLD bottom accent line
+[node name="HUDBorder" type="ColorRect" parent="UI/HUD"]
+anchor_right = 1.0
+offset_top = 55.0
+offset_bottom = 58.0
+color = Color(0.76, 0.56, 0.22, 0.72)
+mouse_filter = 2
+
 [node name="TopBar" type="HBoxContainer" parent="UI/HUD"]
 anchor_right = 1.0
-offset_top = 4.0
-offset_bottom = 48.0
-theme_override_constants/separation = 22
+offset_top = 5.0
+offset_bottom = 55.0
+theme_override_constants/separation = 18
 
 [node name="WaveLabel" type="Label" parent="UI/HUD/TopBar"]
 custom_minimum_size = Vector2(120, 0)
 text = "Wave 0"
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 21
 vertical_alignment = 1
+theme_override_colors/font_color = Color(0.94, 0.78, 0.42, 1)
+theme_override_colors/font_shadow_color = Color(0.04, 0.10, 0.02, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
 
 [node name="ScoreLabel" type="Label" parent="UI/HUD/TopBar"]
 custom_minimum_size = Vector2(150, 0)
 text = "Score: 0"
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 21
 vertical_alignment = 1
+theme_override_colors/font_color = Color(0.96, 0.92, 0.78, 1)
+theme_override_colors/font_shadow_color = Color(0.04, 0.10, 0.02, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
 
 [node name="Hearts" type="HBoxContainer" parent="UI/HUD/TopBar"]
 theme_override_constants/separation = 4
@@ -78,82 +101,121 @@ theme_override_constants/separation = 4
 [node name="Heart1" type="Label" parent="UI/HUD/TopBar/Hearts"]
 text = "❤"
 theme_override_font_sizes/font_size = 22
-modulate = Color(1, 0.15, 0.15, 1)
+modulate = Color(1, 0.30, 0.30, 1)
 
 [node name="Heart2" type="Label" parent="UI/HUD/TopBar/Hearts"]
 text = "❤"
 theme_override_font_sizes/font_size = 22
-modulate = Color(1, 0.15, 0.15, 1)
+modulate = Color(1, 0.30, 0.30, 1)
 
 [node name="Heart3" type="Label" parent="UI/HUD/TopBar/Hearts"]
 text = "❤"
 theme_override_font_sizes/font_size = 22
-modulate = Color(1, 0.15, 0.15, 1)
+modulate = Color(1, 0.30, 0.30, 1)
 
 [node name="Heart4" type="Label" parent="UI/HUD/TopBar/Hearts"]
 text = "❤"
 theme_override_font_sizes/font_size = 22
-modulate = Color(1, 0.15, 0.15, 1)
+modulate = Color(1, 0.30, 0.30, 1)
 
 [node name="Heart5" type="Label" parent="UI/HUD/TopBar/Hearts"]
 text = "❤"
 theme_override_font_sizes/font_size = 22
-modulate = Color(1, 0.15, 0.15, 1)
+modulate = Color(1, 0.30, 0.30, 1)
 
 [node name="GoldLabel" type="Label" parent="UI/HUD/TopBar"]
-custom_minimum_size = Vector2(120, 0)
+custom_minimum_size = Vector2(130, 0)
 text = "💰 150"
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 21
 vertical_alignment = 1
+theme_override_colors/font_color = Color(0.94, 0.78, 0.42, 1)
+theme_override_colors/font_shadow_color = Color(0.04, 0.10, 0.02, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
 
 [node name="MessageLabel" type="Label" parent="UI/HUD"]
 anchor_left = 0.5
 anchor_right = 0.5
 anchor_top = 0.0
 anchor_bottom = 0.0
-offset_left = -260.0
-offset_right = 260.0
-offset_top = 52.0
-offset_bottom = 80.0
+offset_left = -280.0
+offset_right = 280.0
+offset_top = 60.0
+offset_bottom = 88.0
 text = ""
 theme_override_font_sizes/font_size = 15
 horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.94, 0.78, 0.42, 1)
+theme_override_colors/font_shadow_color = Color(0.04, 0.10, 0.02, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+
+; palette — GRASS_DARK toolbar background
+[node name="ToolBarBg" type="ColorRect" parent="UI"]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -76.0
+color = Color(0.09, 0.22, 0.06, 0.93)
+mouse_filter = 2
+
+; palette — PATH_GOLD top accent line
+[node name="ToolBarBorder" type="ColorRect" parent="UI"]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -78.0
+offset_bottom = -75.0
+color = Color(0.76, 0.56, 0.22, 0.70)
+mouse_filter = 2
 
 [node name="ToolBar" type="HBoxContainer" parent="UI"]
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -64.0
-offset_bottom = -4.0
+offset_top = -74.0
+offset_bottom = -6.0
 theme_override_constants/separation = 10
 
+; ── ITEM SELECTOR ─────────────────────────────────────────────────────────────
 [node name="WeaponDropdown" type="OptionButton" parent="UI/ToolBar"]
-custom_minimum_size = Vector2(280, 50)
-theme_override_font_sizes/font_size = 15
+custom_minimum_size = Vector2(262, 62)
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.94, 0.78, 0.42, 1)
 
 [node name="WeaponDesc" type="Label" parent="UI/ToolBar"]
-custom_minimum_size = Vector2(300, 0)
-text = "Select a weapon to place"
-theme_override_font_sizes/font_size = 14
+custom_minimum_size = Vector2(310, 0)
+text = "← pick a weapon"
+theme_override_font_sizes/font_size = 15
 vertical_alignment = 1
 autowrap_mode = 3
+theme_override_colors/font_color = Color(0.96, 0.92, 0.78, 1)
+theme_override_colors/font_shadow_color = Color(0.04, 0.10, 0.02, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
 
 [node name="CountdownLabel" type="Label" parent="UI/ToolBar"]
-custom_minimum_size = Vector2(80, 50)
+custom_minimum_size = Vector2(80, 62)
 text = ""
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 26
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_colors/font_color = Color(0.94, 0.78, 0.42, 1)
+theme_override_colors/font_shadow_color = Color(0.04, 0.10, 0.02, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
 
 [node name="BtnPause" type="Button" parent="UI/ToolBar"]
-custom_minimum_size = Vector2(80, 50)
+custom_minimum_size = Vector2(90, 62)
 text = "⏸ Pause"
 theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.96, 0.92, 0.78, 1)
 
 [node name="BtnHome" type="Button" parent="UI/ToolBar"]
-custom_minimum_size = Vector2(80, 50)
+custom_minimum_size = Vector2(90, 62)
 text = "🏠 Menu"
 theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.96, 0.92, 0.78, 1)
 
 [node name="Joystick" type="Control" parent="UI"]
 script = ExtResource("10_joystick")
@@ -168,21 +230,21 @@ mouse_filter = 0
 [node name="Base" type="Panel" parent="UI/Joystick"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-self_modulate = Color(1, 1, 1, 0.22)
+self_modulate = Color(0.09, 0.22, 0.06, 0.55)
 
 [node name="BaseRing" type="Panel" parent="UI/Joystick"]
 anchor_left = 0.05
 anchor_top = 0.05
 anchor_right = 0.95
 anchor_bottom = 0.95
-self_modulate = Color(0.85, 0.85, 1.0, 0.35)
+self_modulate = Color(0.76, 0.56, 0.22, 0.38)
 
 [node name="Knob" type="Panel" parent="UI/Joystick"]
 offset_left = 44.0
 offset_top = 44.0
 offset_right = 112.0
 offset_bottom = 112.0
-self_modulate = Color(0.8, 0.85, 1.0, 0.75)
+self_modulate = Color(0.94, 0.78, 0.42, 0.82)
 
 [node name="WaveOverlay" type="Control" parent="UI"]
 anchor_right = 1.0
@@ -255,7 +317,21 @@ visible = false
 [node name="BG" type="ColorRect" parent="UI/WinPanel"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.05, 0.35, 0.05, 0.94)
+color = Color(0.09, 0.22, 0.06, 0.96)
+
+[node name="BorderTop" type="ColorRect" parent="UI/WinPanel"]
+anchor_right = 1.0
+offset_bottom = 3.0
+color = Color(0.76, 0.56, 0.22, 0.85)
+mouse_filter = 2
+
+[node name="BorderBot" type="ColorRect" parent="UI/WinPanel"]
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -3.0
+color = Color(0.76, 0.56, 0.22, 0.85)
+mouse_filter = 2
 
 [node name="VBox" type="VBoxContainer" parent="UI/WinPanel"]
 anchor_left = 0.5
@@ -264,29 +340,39 @@ anchor_top = 0.5
 anchor_bottom = 0.5
 offset_left = -150.0
 offset_right = 150.0
-offset_top = -100.0
-offset_bottom = 100.0
+offset_top = -110.0
+offset_bottom = 110.0
 alignment = 1
 
 [node name="TitleLabel" type="Label" parent="UI/WinPanel/VBox"]
 text = "🎉 Vitória!"
 theme_override_font_sizes/font_size = 36
 horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.94, 0.78, 0.42, 1)
+theme_override_colors/font_shadow_color = Color(0.04, 0.10, 0.02, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
 
 [node name="ScoreLabel" type="Label" parent="UI/WinPanel/VBox"]
 text = "Score: 0"
 theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.96, 0.92, 0.78, 1)
+theme_override_colors/font_shadow_color = Color(0.04, 0.10, 0.02, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
 
 [node name="BtnRestart" type="Button" parent="UI/WinPanel/VBox"]
-custom_minimum_size = Vector2(200, 44)
+custom_minimum_size = Vector2(200, 46)
 text = "Jogar Novamente"
 theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.96, 0.92, 0.78, 1)
 
 [node name="BtnMenu" type="Button" parent="UI/WinPanel/VBox"]
-custom_minimum_size = Vector2(200, 44)
+custom_minimum_size = Vector2(200, 46)
 text = "Menu"
 theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.96, 0.92, 0.78, 1)
 
 [node name="LosePanel" type="Control" parent="UI"]
 anchor_left = 0.5
@@ -302,7 +388,21 @@ visible = false
 [node name="BG" type="ColorRect" parent="UI/LosePanel"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.35, 0.05, 0.05, 0.94)
+color = Color(0.20, 0.10, 0.08, 0.96)
+
+[node name="BorderTop" type="ColorRect" parent="UI/LosePanel"]
+anchor_right = 1.0
+offset_bottom = 3.0
+color = Color(0.76, 0.56, 0.22, 0.85)
+mouse_filter = 2
+
+[node name="BorderBot" type="ColorRect" parent="UI/LosePanel"]
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -3.0
+color = Color(0.76, 0.56, 0.22, 0.85)
+mouse_filter = 2
 
 [node name="VBox" type="VBoxContainer" parent="UI/LosePanel"]
 anchor_left = 0.5
@@ -311,26 +411,36 @@ anchor_top = 0.5
 anchor_bottom = 0.5
 offset_left = -150.0
 offset_right = 150.0
-offset_top = -100.0
-offset_bottom = 100.0
+offset_top = -110.0
+offset_bottom = 110.0
 alignment = 1
 
 [node name="TitleLabel" type="Label" parent="UI/LosePanel/VBox"]
 text = "🐌 Derrota!"
 theme_override_font_sizes/font_size = 36
 horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.94, 0.78, 0.42, 1)
+theme_override_colors/font_shadow_color = Color(0.12, 0.04, 0.04, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
 
 [node name="ScoreLabel" type="Label" parent="UI/LosePanel/VBox"]
 text = "Score: 0"
 theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.96, 0.92, 0.78, 1)
+theme_override_colors/font_shadow_color = Color(0.12, 0.04, 0.04, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
 
 [node name="BtnRestart" type="Button" parent="UI/LosePanel/VBox"]
-custom_minimum_size = Vector2(200, 44)
+custom_minimum_size = Vector2(200, 46)
 text = "Jogar Novamente"
 theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.96, 0.92, 0.78, 1)
 
 [node name="BtnMenu" type="Button" parent="UI/LosePanel/VBox"]
-custom_minimum_size = Vector2(200, 44)
+custom_minimum_size = Vector2(200, 46)
 text = "Menu"
 theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.96, 0.92, 0.78, 1)

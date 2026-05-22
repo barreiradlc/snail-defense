@@ -43,18 +43,19 @@ const FOOTPRINTS: Dictionary = {
 const NEEDS_PATH: Dictionary        = { 1: false, 2: true,  3: false, 4: false, 5: false, 6: false }
 const ADJACENT_TO_PATH: Dictionary  = { 1: false, 2: false, 3: false, 4: true,  5: false, 6: true  }
 const COSTS:      Dictionary = { 1: 60,    2: 30,   3: 80,    4: 100,   5: 120,  6: 90    }
-const WPN_NAMES := [
+const WPN_NAMES  := [
 	"Salt Gun", "Salt Trap", "Crying Eye",
 	"Trap Factory", "Eye Factory", "Warrior Factory",
 ]
-const WPN_BADGES := ["inf", "x5", "15s", "5s", "5s", "5s"]
+const WPN_ICONS  := ["🧂", "⛰️", "👁️", "🏭", "🏗️", "⚔️"]
+const WPN_BADGES := ["∞",  "×5",  "15s", "5s",  "5s",  "5s"]
 const WPN_DESCS  := [
-	"Fires salt at nearby snails. Non-path tile. $60",
-	"On path only. Kills up to 5 snails. Runners immune. $30",
-	"Floating eye. Chases and dissolves snails. 15s. Sheltered immune. $80",
-	"2×2 footprint. Spawns a trap every 5s. $100",
-	"2×2 footprint. Summons a crying eye every 5s. $120",
-	"1×2 footprint. Sends a salt warrior every 5s. Must be beside path. $90",
+	"🧂 Salt Gun — shoots salt at nearby snails.\nGrass tile only.  Cost: $60",
+	"⛰️ Salt Trap — salt pile on the path.\nKills up to 5 snails. Runners immune.  Cost: $30",
+	"👁️ Crying Eye — pursues & dissolves snails.\n15 sec lifespan. Sheltered immune.  Cost: $80",
+	"🏭 Trap Factory — 2×2. Spawns a trap every 5 sec.\nGrass tile.  Cost: $100",
+	"🏗️ Eye Factory — 2×2. Summons a crying eye every 5 sec.\nGrass tile.  Cost: $120",
+	"⚔️ Warrior Factory — 1×2. Deploys a salt warrior every 5 sec.\nMust be beside path.  Cost: $90",
 ]
 
 var placement_mode: PlacementMode = PlacementMode.NONE
@@ -351,10 +352,12 @@ func _center_camera() -> void:
 func _setup_toolbar() -> void:
 	weapon_dropdown.clear()
 	for i in range(WPN_NAMES.size()):
-		weapon_dropdown.add_item("%s [%s] $%d" % [WPN_NAMES[i], WPN_BADGES[i], COSTS[i + 1]])
+		weapon_dropdown.add_item("%s  %s   [%s]  $%d" % [
+			WPN_ICONS[i], WPN_NAMES[i], WPN_BADGES[i], COSTS[i + 1]
+		])
 	weapon_dropdown.selected = -1
 	weapon_dropdown.item_selected.connect(_on_weapon_selected)
-	weapon_desc.text = "Select a weapon to place"
+	weapon_desc.text = "← pick a weapon"
 
 func _on_weapon_selected(idx: int) -> void:
 	placement_mode = (idx + 1) as PlacementMode
@@ -524,88 +527,131 @@ func _play_wave_anim(wave_num: int) -> void:
 	var wl:  Label     = wave_overlay.get_node("WaveLabel")
 	var ftl: Label     = wave_overlay.get_node("FightLabel")
 
-	# ── sizes ──────────────────────────────────────────────
+	# ── pick a random style each wave ──────────────────────────────────────────
+	# 0 = panels from sides  1 = panels from top/bottom  2 = diagonal wipe
+	var style: int = randi() % 3
+
+	# ── random accent colour pair for banners ──────────────────────────────────
+	var palettes := [
+		[Color(0.70, 0.04, 0.04, 0.95), Color(0.04, 0.07, 0.58, 0.95)],  # red / blue
+		[Color(0.10, 0.38, 0.08, 0.95), Color(0.50, 0.06, 0.44, 0.95)],  # green / purple
+		[Color(0.55, 0.35, 0.00, 0.95), Color(0.02, 0.28, 0.48, 0.95)],  # amber / teal
+		[Color(0.12, 0.12, 0.12, 0.96), Color(0.42, 0.42, 0.42, 0.95)],  # dark / grey
+	]
+	var pal: Array = palettes[randi() % palettes.size()]
+	bl.color = pal[0]
+	br.color = pal[1]
+
+	# ── sizes ──────────────────────────────────────────────────────────────────
 	wr.size  = vp
-	bl.size  = Vector2(cx, vp.y)
-	br.size  = Vector2(cx, vp.y)
 	fl.size  = vp
 	sl.size  = Vector2(320.0, 58.0)
 	wl.size  = Vector2(320.0, 155.0)
 	ftl.size = Vector2(480.0, 120.0)
 
-	# ── pivot centres for scale animations ─────────────────
+	# ── pivot centres ──────────────────────────────────────────────────────────
 	sl.pivot_offset  = Vector2(160.0, 29.0)
 	wl.pivot_offset  = Vector2(160.0, 77.0)
 	ftl.pivot_offset = Vector2(240.0, 60.0)
 
-	# ── initial states ──────────────────────────────────────
-	wr.position   = Vector2.ZERO;    wr.modulate.a  = 1.0  # starts covering screen
-	bl.position   = Vector2(-cx, 0); bl.modulate.a  = 1.0
-	br.position   = Vector2(vp.x, 0);br.modulate.a  = 1.0
-	fl.position   = Vector2.ZERO;    fl.modulate.a  = 0.0
-	sl.position   = Vector2(cx - 160.0, cy - 160.0)
-	wl.position   = Vector2(cx - 160.0, cy - 95.0)
-	ftl.position  = Vector2(cx - 240.0, -145.0)   # offscreen above
-	sl.modulate.a  = 0.0;  sl.scale  = Vector2(2.5, 2.5)
-	wl.modulate.a  = 0.0;  wl.scale  = Vector2(2.5, 2.5)
+	wl.text        = "%d" % wave_num
+	fl.modulate.a  = 0.0
+	wr.modulate.a  = 1.0
+	wr.position    = Vector2.ZERO
+	sl.modulate.a  = 0.0;  sl.scale  = Vector2(2.2, 2.2)
+	wl.modulate.a  = 0.0;  wl.scale  = Vector2(2.2, 2.2)
 	ftl.modulate.a = 0.0;  ftl.scale = Vector2(1.0, 1.0)
-	wl.text = "%d" % wave_num
+	sl.position    = Vector2(cx - 160.0, cy - 160.0)
+	wl.position    = Vector2(cx - 160.0, cy - 95.0)
+
+	# ── style-specific banner setup ────────────────────────────────────────────
+	match style:
+		0:  # sides
+			bl.size = Vector2(cx, vp.y);  br.size = Vector2(cx, vp.y)
+			bl.position = Vector2(-cx, 0);  br.position = Vector2(vp.x, 0)
+			ftl.position = Vector2(cx - 240.0, -145.0)
+		1:  # top / bottom
+			bl.size = Vector2(vp.x, cy);  br.size = Vector2(vp.x, cy)
+			bl.position = Vector2(0, -cy);  br.position = Vector2(0, vp.y)
+			ftl.position = Vector2(cx - 240.0, vp.y + 20.0)
+		2:  # diagonal (left half slides from bottom-left, right half from top-right)
+			bl.size = Vector2(cx, vp.y);  br.size = Vector2(cx, vp.y)
+			bl.position = Vector2(-cx, vp.y * 0.4)
+			br.position = Vector2(vp.x, -vp.y * 0.4)
+			ftl.position = Vector2(cx - 240.0, -145.0)
 
 	var tw := create_tween()
 
-	# ── Phase 1: Pokémon rapid white flashes (black screen already up) ──
-	for i in 3:
-		tw.tween_property(fl, "modulate:a", 1.0, 0.06)
-		tw.tween_property(fl, "modulate:a", 0.0, 0.06)
+	# ── Phase 1: single soft dissolve off the black wipe (no rapid flashes) ───
+	tw.tween_property(wr, "modulate:a", 0.0, 0.35).set_trans(Tween.TRANS_SINE)
 
-	# ── Phase 2: black wipe fades away → game map visible again ──
-	tw.tween_property(wr, "modulate:a", 0.0, 0.20)
+	# ── Phase 2: banners sweep in ──────────────────────────────────────────────
+	match style:
+		0:
+			tw.tween_property(bl, "position:x", 0.0, 0.22) \
+				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tw.parallel().tween_property(br, "position:x", cx, 0.22) \
+				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		1:
+			tw.tween_property(bl, "position:y", 0.0, 0.22) \
+				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tw.parallel().tween_property(br, "position:y", cy, 0.22) \
+				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		2:
+			tw.tween_property(bl, "position", Vector2(0.0, 0.0), 0.24) \
+				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tw.parallel().tween_property(br, "position", Vector2(cx, 0.0), 0.24) \
+				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
-	# ── Phase 3: fighting-game panels SLAM in from both sides ──
-	tw.tween_property(bl, "position:x", 0.0, 0.16) \
+	# gentle glow on collision (much softer than before)
+	tw.tween_property(fl, "modulate:a", 0.28, 0.12).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(fl, "modulate:a", 0.0,  0.28).set_trans(Tween.TRANS_SINE)
+
+	# ── Phase 3: "WAVE" sub-label + number settle in ───────────────────────────
+	tw.tween_property(sl, "modulate:a", 1.0, 0.12)
+	tw.parallel().tween_property(wl, "modulate:a", 1.0, 0.12)
+	tw.tween_property(sl, "scale", Vector2(1.0, 1.0), 0.30) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.parallel().tween_property(br, "position:x", cx, 0.16) \
+	tw.parallel().tween_property(wl, "scale", Vector2(1.0, 1.0), 0.30) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
-	# impact flash on panel collision
-	tw.tween_property(fl, "modulate:a", 0.75, 0.05)
-	tw.tween_property(fl, "modulate:a", 0.0,  0.14)
+	# ── Phase 4: "FIGHT!" drops / rises in from random edge ───────────────────
+	tw.tween_property(ftl, "modulate:a", 1.0, 0.12)
+	match style:
+		0, 2:  # from above
+			tw.tween_property(ftl, "position:y", cy - 60.0, 0.22) \
+				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		1:  # from below
+			tw.tween_property(ftl, "position:y", cy - 60.0, 0.22) \
+				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# slight pulse instead of a flash
+	tw.tween_property(ftl, "scale", Vector2(1.10, 1.10), 0.08)
+	tw.tween_property(ftl, "scale", Vector2(1.0,  1.0),  0.12).set_trans(Tween.TRANS_SINE)
 
-	# ── Phase 4: "WAVE" sub-label + number smash down from big scale ──
-	tw.tween_property(sl, "modulate:a", 1.0, 0.01)
-	tw.parallel().tween_property(wl, "modulate:a", 1.0, 0.01)
-	tw.tween_property(sl, "scale", Vector2(1.0, 1.0), 0.26) \
-		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.parallel().tween_property(wl, "scale", Vector2(1.0, 1.0), 0.26) \
-		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# ── Hold ──────────────────────────────────────────────────────────────────
+	tw.tween_interval(0.70)
 
-	# ── Phase 5: "FIGHT!" slams in from above ──
-	tw.tween_property(ftl, "modulate:a", 1.0, 0.01)
-	tw.tween_property(ftl, "position:y", cy - 60.0, 0.18) \
-		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	# overshoot bounce settle
-	tw.tween_property(ftl, "scale", Vector2(1.14, 1.14), 0.06)
-	tw.tween_property(ftl, "scale", Vector2(1.0,  1.0),  0.09)
-	# impact flash
-	tw.tween_property(fl, "modulate:a", 0.50, 0.04)
-	tw.tween_property(fl, "modulate:a", 0.0,  0.14)
+	# ── Phase 5: "FIGHT!" fades + scales out ──────────────────────────────────
+	tw.tween_property(ftl, "scale",     Vector2(1.40, 1.40), 0.26).set_trans(Tween.TRANS_QUAD)
+	tw.parallel().tween_property(ftl, "modulate:a", 0.0, 0.26)
 
-	# ── Hold ──
-	tw.tween_interval(0.65)
+	# ── Phase 6: banners slide away, labels fade ──────────────────────────────
+	match style:
+		0:
+			tw.tween_property(bl, "position:x", -cx,   0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.parallel().tween_property(br, "position:x", vp.x, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		1:
+			tw.tween_property(bl, "position:y", -cy,   0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.parallel().tween_property(br, "position:y", vp.y, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		2:
+			tw.tween_property(bl, "position", Vector2(-cx, vp.y * 0.4),  0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.parallel().tween_property(br, "position", Vector2(vp.x, -vp.y * 0.4), 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(wl,  "modulate:a", 0.0, 0.22)
+	tw.parallel().tween_property(sl,  "modulate:a", 0.0, 0.22)
 
-	# ── Phase 6: "FIGHT!" punches out (scale-up fade, fighting game style) ──
-	tw.tween_property(ftl, "scale",     Vector2(1.55, 1.55), 0.22).set_trans(Tween.TRANS_QUAD)
-	tw.parallel().tween_property(ftl, "modulate:a", 0.0, 0.22)
-
-	# ── Phase 7: panels slide out, labels fade ──
-	tw.tween_property(bl, "position:x", -cx,   0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(br, "position:x", vp.x, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(wl, "modulate:a", 0.0, 0.20)
-	tw.parallel().tween_property(sl, "modulate:a", 0.0, 0.20)
-
-	# ── Phase 8: final Pokémon black-wipe out then dissolve ──
-	tw.tween_property(wr, "modulate:a", 1.0, 0.14)
-	tw.tween_property(wr, "modulate:a", 0.0, 0.20)
+	# ── Phase 7: smooth black wipe back over, then dissolve ───────────────────
+	tw.tween_property(wr, "modulate:a", 1.0, 0.22).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(wr, "modulate:a", 0.0, 0.28).set_trans(Tween.TRANS_SINE)
 
 	tw.tween_callback(func():
 		wave_overlay.visible = false
