@@ -189,31 +189,57 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 visible = false
 
-[node name="BannerLeft" type="ColorRect" parent="UI/WaveOverlay"]
-color = Color(0.8, 0.1, 0.05, 0.92)
-size = Vector2(640, 400)
-
-[node name="BannerRight" type="ColorRect" parent="UI/WaveOverlay"]
-color = Color(0.05, 0.1, 0.8, 0.92)
-size = Vector2(640, 400)
-
-[node name="Flash" type="ColorRect" parent="UI/WaveOverlay"]
-color = Color(1, 1, 1, 0)
+; full-screen black wipe (Pokémon-style)
+[node name="WipeRect" type="ColorRect" parent="UI/WaveOverlay"]
+color = Color(0, 0, 0, 1)
 size = Vector2(1280, 720)
 
-[node name="WaveLabel" type="Label" parent="UI/WaveOverlay"]
-anchor_left = 0.5
-anchor_right = 0.5
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = -180.0
-offset_right = 180.0
-offset_top = -45.0
-offset_bottom = 45.0
-text = "Wave 1"
-theme_override_font_sizes/font_size = 64
+; fighting game side banners
+[node name="BannerLeft" type="ColorRect" parent="UI/WaveOverlay"]
+color = Color(0.72, 0.04, 0.04, 0.96)
+size = Vector2(640, 720)
+
+[node name="BannerRight" type="ColorRect" parent="UI/WaveOverlay"]
+color = Color(0.04, 0.07, 0.60, 0.96)
+size = Vector2(640, 720)
+
+; white flash overlay
+[node name="Flash" type="ColorRect" parent="UI/WaveOverlay"]
+color = Color(1, 1, 1, 1)
+size = Vector2(1280, 720)
+
+; "WAVE" sub-label above the number
+[node name="SubLabel" type="Label" parent="UI/WaveOverlay"]
+text = "WAVE"
+theme_override_font_sizes/font_size = 40
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_colors/font_color = Color(1.0, 0.90, 0.25, 1.0)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 3
+
+; large wave number
+[node name="WaveLabel" type="Label" parent="UI/WaveOverlay"]
+text = "1"
+theme_override_font_sizes/font_size = 112
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 5
+theme_override_constants/shadow_offset_y = 5
+
+; FIGHT! label that slams in from above
+[node name="FightLabel" type="Label" parent="UI/WaveOverlay"]
+text = "FIGHT!"
+theme_override_font_sizes/font_size = 86
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(1.0, 0.84, 0.08, 1.0)
+theme_override_colors/font_shadow_color = Color(0.55, 0.0, 0.0, 1)
+theme_override_constants/shadow_offset_x = 5
+theme_override_constants/shadow_offset_y = 5
 
 [node name="WinPanel" type="Control" parent="UI"]
 anchor_left = 0.5

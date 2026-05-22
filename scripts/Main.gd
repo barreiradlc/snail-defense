@@ -512,30 +512,101 @@ func _start_wave() -> void:
 
 func _play_wave_anim(wave_num: int) -> void:
 	wave_overlay.visible = true
-	var vp    := get_viewport().get_visible_rect().size
+	var vp  := get_viewport().get_visible_rect().size
+	var cx  := vp.x * 0.5
+	var cy  := vp.y * 0.5
+
+	var wr:  ColorRect = wave_overlay.get_node("WipeRect")
 	var bl:  ColorRect = wave_overlay.get_node("BannerLeft")
 	var br:  ColorRect = wave_overlay.get_node("BannerRight")
 	var fl:  ColorRect = wave_overlay.get_node("Flash")
+	var sl:  Label     = wave_overlay.get_node("SubLabel")
 	var wl:  Label     = wave_overlay.get_node("WaveLabel")
-	bl.size = Vector2(vp.x * 0.5, vp.y)
-	br.size = Vector2(vp.x * 0.5, vp.y)
-	fl.size = vp
-	fl.position = Vector2.ZERO
-	bl.position.x = -vp.x * 0.5
-	br.position.x = vp.x
-	fl.modulate.a = 0.0
-	wl.modulate.a = 0.0
-	wl.text = "Wave %d" % wave_num
+	var ftl: Label     = wave_overlay.get_node("FightLabel")
+
+	# ── sizes ──────────────────────────────────────────────
+	wr.size  = vp
+	bl.size  = Vector2(cx, vp.y)
+	br.size  = Vector2(cx, vp.y)
+	fl.size  = vp
+	sl.size  = Vector2(320.0, 58.0)
+	wl.size  = Vector2(320.0, 155.0)
+	ftl.size = Vector2(480.0, 120.0)
+
+	# ── pivot centres for scale animations ─────────────────
+	sl.pivot_offset  = Vector2(160.0, 29.0)
+	wl.pivot_offset  = Vector2(160.0, 77.0)
+	ftl.pivot_offset = Vector2(240.0, 60.0)
+
+	# ── initial states ──────────────────────────────────────
+	wr.position   = Vector2.ZERO;    wr.modulate.a  = 1.0  # starts covering screen
+	bl.position   = Vector2(-cx, 0); bl.modulate.a  = 1.0
+	br.position   = Vector2(vp.x, 0);br.modulate.a  = 1.0
+	fl.position   = Vector2.ZERO;    fl.modulate.a  = 0.0
+	sl.position   = Vector2(cx - 160.0, cy - 160.0)
+	wl.position   = Vector2(cx - 160.0, cy - 95.0)
+	ftl.position  = Vector2(cx - 240.0, -145.0)   # offscreen above
+	sl.modulate.a  = 0.0;  sl.scale  = Vector2(2.5, 2.5)
+	wl.modulate.a  = 0.0;  wl.scale  = Vector2(2.5, 2.5)
+	ftl.modulate.a = 0.0;  ftl.scale = Vector2(1.0, 1.0)
+	wl.text = "%d" % wave_num
+
 	var tw := create_tween()
-	tw.tween_property(bl, "position:x", 0.0, 0.5)
-	tw.parallel().tween_property(br, "position:x", vp.x * 0.5, 0.5)
-	tw.tween_property(fl, "modulate:a", 1.0, 0.15)
-	tw.parallel().tween_property(wl, "modulate:a", 1.0, 0.2)
-	tw.tween_interval(0.8)
-	tw.tween_property(bl, "position:x", -vp.x * 0.5, 0.5)
-	tw.parallel().tween_property(br, "position:x", vp.x, 0.5)
-	tw.parallel().tween_property(fl, "modulate:a", 0.0, 0.3)
-	tw.parallel().tween_property(wl, "modulate:a", 0.0, 0.3)
+
+	# ── Phase 1: Pokémon rapid white flashes (black screen already up) ──
+	for i in 3:
+		tw.tween_property(fl, "modulate:a", 1.0, 0.06)
+		tw.tween_property(fl, "modulate:a", 0.0, 0.06)
+
+	# ── Phase 2: black wipe fades away → game map visible again ──
+	tw.tween_property(wr, "modulate:a", 0.0, 0.20)
+
+	# ── Phase 3: fighting-game panels SLAM in from both sides ──
+	tw.tween_property(bl, "position:x", 0.0, 0.16) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(br, "position:x", cx, 0.16) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+	# impact flash on panel collision
+	tw.tween_property(fl, "modulate:a", 0.75, 0.05)
+	tw.tween_property(fl, "modulate:a", 0.0,  0.14)
+
+	# ── Phase 4: "WAVE" sub-label + number smash down from big scale ──
+	tw.tween_property(sl, "modulate:a", 1.0, 0.01)
+	tw.parallel().tween_property(wl, "modulate:a", 1.0, 0.01)
+	tw.tween_property(sl, "scale", Vector2(1.0, 1.0), 0.26) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(wl, "scale", Vector2(1.0, 1.0), 0.26) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+	# ── Phase 5: "FIGHT!" slams in from above ──
+	tw.tween_property(ftl, "modulate:a", 1.0, 0.01)
+	tw.tween_property(ftl, "position:y", cy - 60.0, 0.18) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# overshoot bounce settle
+	tw.tween_property(ftl, "scale", Vector2(1.14, 1.14), 0.06)
+	tw.tween_property(ftl, "scale", Vector2(1.0,  1.0),  0.09)
+	# impact flash
+	tw.tween_property(fl, "modulate:a", 0.50, 0.04)
+	tw.tween_property(fl, "modulate:a", 0.0,  0.14)
+
+	# ── Hold ──
+	tw.tween_interval(0.65)
+
+	# ── Phase 6: "FIGHT!" punches out (scale-up fade, fighting game style) ──
+	tw.tween_property(ftl, "scale",     Vector2(1.55, 1.55), 0.22).set_trans(Tween.TRANS_QUAD)
+	tw.parallel().tween_property(ftl, "modulate:a", 0.0, 0.22)
+
+	# ── Phase 7: panels slide out, labels fade ──
+	tw.tween_property(bl, "position:x", -cx,   0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(br, "position:x", vp.x, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(wl, "modulate:a", 0.0, 0.20)
+	tw.parallel().tween_property(sl, "modulate:a", 0.0, 0.20)
+
+	# ── Phase 8: final Pokémon black-wipe out then dissolve ──
+	tw.tween_property(wr, "modulate:a", 1.0, 0.14)
+	tw.tween_property(wr, "modulate:a", 0.0, 0.20)
+
 	tw.tween_callback(func():
 		wave_overlay.visible = false
 		spawner.start_wave(wave_num)
