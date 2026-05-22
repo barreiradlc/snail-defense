@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/Eye.tscn" id="2_eye"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_base"]
-size = Vector3(3.8, 0.35, 3.8)
+size = Vector3(3.0, 0.35, 3.0)
 
 [sub_resource type="StandardMaterial3D" id="Mat_base"]
 albedo_color = Color(0.18, 0.18, 0.38, 1)
@@ -44,22 +44,22 @@ mesh = SubResource("SphereMesh_dome")
 material_override = SubResource("Mat_dome")
 
 [node name="PillarFL" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.45, 0.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 0.45, 0.38)
 mesh = SubResource("BoxMesh_pillar")
 material_override = SubResource("Mat_pillar")
 
 [node name="PillarFR" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0.45, 0.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.62, 0.45, 0.38)
 mesh = SubResource("BoxMesh_pillar")
 material_override = SubResource("Mat_pillar")
 
 [node name="PillarBL" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.45, 1.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 0.45, 1.62)
 mesh = SubResource("BoxMesh_pillar")
 material_override = SubResource("Mat_pillar")
 
 [node name="PillarBR" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0.45, 1.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.62, 0.45, 1.62)
 mesh = SubResource("BoxMesh_pillar")
 material_override = SubResource("Mat_pillar")
 

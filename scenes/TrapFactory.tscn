@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/Trap.tscn" id="2_trap"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_base"]
-size = Vector3(3.9, 0.55, 3.9)
+size = Vector3(3.0, 0.55, 3.0)
 
 [sub_resource type="StandardMaterial3D" id="Mat_factory"]
 albedo_color = Color(0.45, 0.32, 0.18, 1)
@@ -22,7 +22,7 @@ roughness = 0.65
 metallic = 0.25
 
 [sub_resource type="BoxMesh" id="BoxMesh_top"]
-size = Vector3(3.5, 0.28, 3.5)
+size = Vector3(2.6, 0.28, 2.6)
 
 [sub_resource type="StandardMaterial3D" id="Mat_top"]
 albedo_color = Color(0.62, 0.48, 0.25, 1)

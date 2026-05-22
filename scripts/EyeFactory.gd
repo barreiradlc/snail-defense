@@ -4,9 +4,10 @@ extends Node3D
 
 const SPAWN_INTERVAL: float = 5.0
 
-var timer:       float    = SPAWN_INTERVAL
-var home_cell:   Vector2i = Vector2i(0, 0)
-var current_eye: Node3D   = null
+var timer:     float    = SPAWN_INTERVAL
+var home_cell: Vector2i = Vector2i(0, 0)
+
+@onready var spawn_label: Label3D = $Label3D
 
 func _ready() -> void:
 	add_to_group("eye_factories")
@@ -15,10 +16,8 @@ func setup(cell: Vector2i) -> void:
 	home_cell = cell
 
 func _process(delta: float) -> void:
-	if is_instance_valid(current_eye):
-		return
-	current_eye = null
 	timer -= delta
+	spawn_label.text = "🔮 %.1fs" % maxf(timer, 0.0)
 	if timer <= 0.0:
 		timer = SPAWN_INTERVAL
 		_spawn_eye()
@@ -32,6 +31,7 @@ func _spawn_eye() -> void:
 	var offsets: Array[Vector2i] = [
 		Vector2i(0, 0), Vector2i(1, 0), Vector2i(-1, 0),
 		Vector2i(0, 1), Vector2i(0, -1), Vector2i(2, 0), Vector2i(-2, 0),
+		Vector2i(0, 2), Vector2i(-2, 0), Vector2i(1, 1), Vector2i(-1, 1),
 	]
 	var spawn_cell := Vector2i(-1, -1)
 	for off in offsets:
@@ -48,4 +48,3 @@ func _spawn_eye() -> void:
 	var eye: Node3D = eye_scene.instantiate()
 	eye.position = game.grid_to_world(spawn_cell) + Vector3(0.0, 1.5, 0.0)
 	get_tree().current_scene.add_child(eye)
-	current_eye = eye

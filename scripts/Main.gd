@@ -40,7 +40,8 @@ const FOOTPRINTS: Dictionary = {
 	6: [Vector2i(0, 0), Vector2i(0, 1)],                                   # WARRIOR_FACTORY (1×2)
 }
 # SALT_GUN=1 on grass, TRAP=2 on path, rest on grass
-const NEEDS_PATH: Dictionary = { 1: false, 2: true, 3: false, 4: false, 5: false, 6: false }
+const NEEDS_PATH: Dictionary        = { 1: false, 2: true,  3: false, 4: false, 5: false, 6: false }
+const ADJACENT_TO_PATH: Dictionary  = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: true  }
 const COSTS:      Dictionary = { 1: 60,    2: 30,   3: 80,    4: 100,   5: 120,  6: 90    }
 const WPN_NAMES := [
 	"Salt Gun", "Salt Trap", "Crying Eye",
@@ -53,7 +54,7 @@ const WPN_DESCS  := [
 	"Floating eye. Chases and dissolves snails. 15s. Sheltered immune. $80",
 	"2×2 footprint. Spawns a trap every 5s. $100",
 	"2×2 footprint. Summons a crying eye every 5s. $120",
-	"1×2 footprint. Sends a salt warrior every 5s. $90",
+	"1×2 footprint. Sends a salt warrior every 5s. Must be beside path. $90",
 ]
 
 var placement_mode: PlacementMode = PlacementMode.NONE
@@ -311,6 +312,7 @@ func _placement_valid(base_cell: Vector2i) -> bool:
 	if placement_mode == PlacementMode.NONE:
 		return false
 	var needs_path: bool = NEEDS_PATH[placement_mode]
+	var needs_adj:  bool = ADJACENT_TO_PATH[placement_mode]
 	for off in FOOTPRINTS[placement_mode]:
 		var cell: Vector2i = base_cell + off
 		if cell.x < 0 or cell.x >= game_ref.map_width or cell.y < 0 or cell.y >= game_ref.map_height:
@@ -321,6 +323,18 @@ func _placement_valid(base_cell: Vector2i) -> bool:
 		else:
 			if game_ref.occupied_cells.has(cell):
 				return false
+	if needs_adj:
+		var has_adj_path := false
+		for off in FOOTPRINTS[placement_mode]:
+			var cell: Vector2i = base_cell + off
+			for nb in [Vector2i(1,0), Vector2i(-1,0), Vector2i(0,1), Vector2i(0,-1)]:
+				if game_ref.occupied_cells.get(cell + nb, "") == "path":
+					has_adj_path = true
+					break
+			if has_adj_path:
+				break
+		if not has_adj_path:
+			return false
 	return true
 
 func _try_place() -> void:
@@ -406,10 +420,7 @@ func _on_wave_ended() -> void:
 	game_ref.restore_lettuce_hp()
 	_show_msg("Wave %d done! +50pts +gold +1hp" % game_ref.wave)
 	_grow_map()
-	if game_ref.wave >= 5 and not game_ref.is_game_over:
-		_show_win()
-	else:
-		_begin_countdown()
+	_begin_countdown()
 
 func _grow_map() -> void:
 	if randf() < 0.5:

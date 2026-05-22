@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/SaltWarrior.tscn" id="2_warrior"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_base"]
-size = Vector3(1.9, 0.55, 3.9)
+size = Vector3(1.4, 0.55, 3.0)
 
 [sub_resource type="StandardMaterial3D" id="Mat_base"]
 albedo_color = Color(0.52, 0.50, 0.55, 1)
@@ -32,23 +32,22 @@ roughness = 0.9
 script = ExtResource("1_wf")
 warrior_scene = ExtResource("2_warrior")
 
-[node name="Base" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.28, 1.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.28, 1.0)
 mesh = SubResource("BoxMesh_base")
 material_override = SubResource("Mat_base")
 
 [node name="Turret" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.84, 1.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.84, 1.0)
 mesh = SubResource("CylinderMesh_top")
 material_override = SubResource("Mat_top")
 
 [node name="Door" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.35, 2.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.35, 2.03)
 mesh = SubResource("BoxMesh_door")
 material_override = SubResource("Mat_door")
 
 [node name="Label3D" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.6, 1.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.6, 1.0)
 text = "🧂"
 font_size = 64
 billboard = 2

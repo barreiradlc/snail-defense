@@ -4,9 +4,11 @@ extends Node3D
 
 const SPAWN_INTERVAL: float = 5.0
 
-var timer:       float    = SPAWN_INTERVAL
-var home_cell:   Vector2i = Vector2i(0, 0)
-var current_trap: Node3D  = null
+var timer:        float    = SPAWN_INTERVAL
+var home_cell:    Vector2i = Vector2i(0, 0)
+var current_trap: Node3D   = null
+
+@onready var spawn_label: Label3D = $Label3D
 
 func _ready() -> void:
 	add_to_group("trap_factories")
@@ -16,9 +18,11 @@ func setup(cell: Vector2i) -> void:
 
 func _process(delta: float) -> void:
 	if is_instance_valid(current_trap):
+		spawn_label.text = "🏭 ready"
 		return
 	current_trap = null
 	timer -= delta
+	spawn_label.text = "🏭 %.1fs" % maxf(timer, 0.0)
 	if timer <= 0.0:
 		timer = SPAWN_INTERVAL
 		_spawn_trap()
