@@ -5,7 +5,7 @@ signal died(snail)
 signal reached_lettuce(snail)
 
 enum SnailType { NORMAL, SILVER, GOLDEN }
-enum Trait    { NONE, ARMORED, RUNNER, SHELTERED }
+enum Trait    { NONE, ARMORED, RUNNER, SHELTERED, WIZARD, LEGGED }
 
 @export var snail_type: SnailType = SnailType.NORMAL
 @export var trait_type: Trait     = Trait.NONE
@@ -35,6 +35,14 @@ const DYING_DURATION := 0.5
 
 var cry_timer: float = 0.0
 
+var wizard_beam_timer: float = 0.0
+const WIZARD_BEAM_INTERVAL: float = 2.2
+const WIZARD_BEAM_RANGE:    float = 10.0
+
+var legged_attack_timer: float = 0.0
+const LEGGED_ATTACK_INTERVAL: float = 1.8
+const LEGGED_ATTACK_RANGE:    float = 1.2
+
 var spell_charges: int   = 4
 var bolt_timer:    float = 0.0
 const BOLT_INTERVAL := 2.5
@@ -62,6 +70,17 @@ func _apply_visuals() -> void:
 	mesh_instance.material_override = mat
 	if trait_type == Trait.ARMORED:
 		mat.metallic = 0.6
+	elif trait_type == Trait.WIZARD:
+		mat.albedo_color = Color(0.45, 0.25, 0.65, 1)
+		mat.roughness = 0.70
+		mat.emission_enabled = true
+		mat.emission = Color(0.22, 0.05, 0.42, 1)
+		mat.emission_energy_multiplier = 0.4
+		_add_wizard_cosmetics()
+	elif trait_type == Trait.LEGGED:
+		mat.albedo_color = Color(0.38, 0.62, 0.18, 1)
+		mat.roughness = 0.75
+		_add_legged_cosmetics()
 	elif snail_type == SnailType.GOLDEN:
 		mat.metallic = 0.3
 		mat.emission_enabled = true
@@ -89,6 +108,10 @@ func _physics_process(delta: float) -> void:
 	_update_health_bar()
 	if trait_type == Trait.ARMORED:
 		_update_magic_bolt(delta)
+	if trait_type == Trait.WIZARD:
+		_update_wizard_beam(delta)
+	if trait_type == Trait.LEGGED:
+		_update_legged_attack(delta)
 
 func _follow_path(delta: float) -> void:
 	if path_points.size() < 2:
@@ -183,3 +206,180 @@ func _fire_magic_bolt() -> void:
 func _update_health_bar() -> void:
 	if health_fill:
 		health_fill.scale.x = clamp(health / max_health, 0.0, 1.0)
+
+# ── Wizard cosmetics ──────────────────────────────────────────────────────────
+func _add_wizard_cosmetics() -> void:
+	var hat_mat := StandardMaterial3D.new()
+	hat_mat.albedo_color = Color(0.16, 0.07, 0.30, 1)
+	hat_mat.roughness = 0.65
+
+	# Brim
+	var brim := MeshInstance3D.new()
+	var brim_mesh := CylinderMesh.new()
+	brim_mesh.top_radius    = 0.20
+	brim_mesh.bottom_radius = 0.21
+	brim_mesh.height        = 0.04
+	brim.mesh = brim_mesh
+	brim.material_override = hat_mat
+	brim.position = Vector3(0.0, 0.43, -0.30)
+	add_child(brim)
+
+	# Cone
+	var cone := MeshInstance3D.new()
+	var cone_mesh := CylinderMesh.new()
+	cone_mesh.top_radius    = 0.02
+	cone_mesh.bottom_radius = 0.15
+	cone_mesh.height        = 0.42
+	cone.mesh = cone_mesh
+	cone.material_override = hat_mat
+	cone.position = Vector3(0.0, 0.66, -0.30)
+	add_child(cone)
+
+	# Star on hat tip
+	var star := MeshInstance3D.new()
+	var star_mesh := SphereMesh.new()
+	star_mesh.radius = 0.048
+	star_mesh.height = 0.096
+	star.mesh = star_mesh
+	var star_mat := StandardMaterial3D.new()
+	star_mat.albedo_color               = Color(1.0, 0.90, 0.25, 1)
+	star_mat.emission_enabled           = true
+	star_mat.emission                   = Color(0.9, 0.70, 0.0, 1)
+	star_mat.emission_energy_multiplier = 2.0
+	star.material_override = star_mat
+	star.position = Vector3(0.0, 0.90, -0.30)
+	add_child(star)
+
+	# Beard
+	var beard := MeshInstance3D.new()
+	var beard_mesh := CapsuleMesh.new()
+	beard_mesh.radius = 0.095
+	beard_mesh.height = 0.20
+	beard.mesh = beard_mesh
+	var beard_mat := StandardMaterial3D.new()
+	beard_mat.albedo_color = Color(0.92, 0.92, 0.86, 1)
+	beard_mat.roughness    = 0.90
+	beard.material_override = beard_mat
+	beard.position = Vector3(0.0, 0.11, -0.47)
+	add_child(beard)
+
+	# Wand rod
+	var wand := MeshInstance3D.new()
+	var wand_mesh := CylinderMesh.new()
+	wand_mesh.top_radius    = 0.020
+	wand_mesh.bottom_radius = 0.026
+	wand_mesh.height        = 0.42
+	wand.mesh = wand_mesh
+	var wand_mat := StandardMaterial3D.new()
+	wand_mat.albedo_color = Color(0.50, 0.30, 0.12, 1)
+	wand_mat.roughness    = 0.72
+	wand.material_override = wand_mat
+	wand.position = Vector3(0.28, 0.32, -0.12)
+	wand.rotation = Vector3(0.0, 0.0, deg_to_rad(-30))
+	add_child(wand)
+
+	# Wand tip orb
+	var orb := MeshInstance3D.new()
+	var orb_mesh := SphereMesh.new()
+	orb_mesh.radius = 0.060
+	orb_mesh.height = 0.120
+	orb.mesh = orb_mesh
+	var orb_mat := StandardMaterial3D.new()
+	orb_mat.albedo_color               = Color(0.55, 0.10, 1.0, 1)
+	orb_mat.emission_enabled           = true
+	orb_mat.emission                   = Color(0.40, 0.0, 0.90, 1)
+	orb_mat.emission_energy_multiplier = 3.5
+	orb.material_override = orb_mat
+	orb.position = Vector3(0.44, 0.54, -0.12)
+	add_child(orb)
+
+# ── Legged cosmetics ──────────────────────────────────────────────────────────
+func _add_legged_cosmetics() -> void:
+	var leg_mat := StandardMaterial3D.new()
+	leg_mat.albedo_color = Color(0.32, 0.52, 0.14, 1)
+	leg_mat.roughness    = 0.80
+
+	var leg_configs: Array = [
+		{ "pos": Vector3(-0.22, 0.04, -0.14), "rot_z":  deg_to_rad(-28) },
+		{ "pos": Vector3( 0.22, 0.04, -0.14), "rot_z":  deg_to_rad( 28) },
+		{ "pos": Vector3(-0.22, 0.04,  0.14), "rot_z":  deg_to_rad(-28) },
+		{ "pos": Vector3( 0.22, 0.04,  0.14), "rot_z":  deg_to_rad( 28) },
+	]
+	for cfg in leg_configs:
+		var leg := MeshInstance3D.new()
+		var lm  := CylinderMesh.new()
+		lm.top_radius    = 0.038
+		lm.bottom_radius = 0.030
+		lm.height        = 0.28
+		leg.mesh = lm
+		leg.material_override = leg_mat
+		leg.position   = cfg["pos"]
+		leg.rotation.z = cfg["rot_z"]
+		add_child(leg)
+
+		var foot := MeshInstance3D.new()
+		var fm   := SphereMesh.new()
+		fm.radius = 0.048
+		fm.height = 0.096
+		foot.mesh = fm
+		foot.material_override = leg_mat
+		# foot lands below and outward from leg base
+		var ox: float = 0.10 * sign(cfg["pos"].x)
+		foot.position = Vector3(cfg["pos"].x + ox, cfg["pos"].y - 0.16, cfg["pos"].z)
+		add_child(foot)
+
+# ── Wizard beam attack ────────────────────────────────────────────────────────
+func _update_wizard_beam(delta: float) -> void:
+	wizard_beam_timer -= delta
+	if wizard_beam_timer > 0.0:
+		return
+	wizard_beam_timer = WIZARD_BEAM_INTERVAL
+	_fire_wizard_beam()
+
+func _fire_wizard_beam() -> void:
+	var best_dist:   float   = WIZARD_BEAM_RANGE
+	var best_target: Node3D  = null
+	for n in get_tree().get_nodes_in_group("crying_eyes"):
+		if is_instance_valid(n):
+			var d: float = global_position.distance_to(n.global_position)
+			if d < best_dist:
+				best_dist   = d
+				best_target = n
+	for n in get_tree().get_nodes_in_group("salt_warriors"):
+		if is_instance_valid(n) and not (n as Node).get("is_dead"):
+			var d: float = global_position.distance_to(n.global_position)
+			if d < best_dist:
+				best_dist   = d
+				best_target = n
+	if best_target == null:
+		return
+
+	var proj := Node3D.new()
+	proj.set_script(load("res://scripts/WizardBeam.gd"))
+	var mesh := MeshInstance3D.new()
+	var cm   := CapsuleMesh.new()
+	cm.radius = 0.07
+	cm.height = 0.24
+	mesh.mesh = cm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color               = Color(0.85, 0.95, 1.0, 1)
+	mat.emission_enabled           = true
+	mat.emission                   = Color(0.35, 0.70, 1.0, 1)
+	mat.emission_energy_multiplier = 3.5
+	mesh.material_override = mat
+	proj.add_child(mesh)
+	proj.set_meta("target", best_target)
+	get_tree().current_scene.add_child(proj)
+	proj.global_position = global_position + Vector3.UP * 0.45
+
+# ── Legged warrior attack ─────────────────────────────────────────────────────
+func _update_legged_attack(delta: float) -> void:
+	legged_attack_timer -= delta
+	if legged_attack_timer > 0.0:
+		return
+	legged_attack_timer = LEGGED_ATTACK_INTERVAL
+	for w in get_tree().get_nodes_in_group("salt_warriors"):
+		if is_instance_valid(w) and not w.get("is_dead"):
+			if global_position.distance_to(w.global_position) < LEGGED_ATTACK_RANGE:
+				if w.has_method("take_damage"):
+					w.take_damage(1)

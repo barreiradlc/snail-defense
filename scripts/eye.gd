@@ -1,6 +1,6 @@
 extends Node3D
 
-@export var duration:      float = 15.0
+@export var duration:      float = 25.0
 @export var range_radius:  float = 9.375
 @export var follow_speed:  float = 3.5
 @export var kill_range:    float = 0.5
@@ -57,7 +57,7 @@ func _clean_snails() -> void:
 
 func _pick_target() -> void:
 	var cands: Array = snails_in_range.filter(
-		func(s): return s.trait_type != Snail.Trait.SHELTERED
+		func(s): return s.trait_type != Snail.Trait.SHELTERED and s.trait_type != Snail.Trait.WIZARD
 	)
 	if cands.is_empty():
 		target = null

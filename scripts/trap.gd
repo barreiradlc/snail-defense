@@ -15,6 +15,8 @@ func _on_body_entered(body: Node3D) -> void:
 		return
 	if body.trait_type == Snail.Trait.RUNNER:
 		return
+	if body.trait_type == Snail.Trait.LEGGED:
+		return
 	triggered_snails.append(body)
 	body.take_damage(body.max_health)
 	kills_remaining -= 1

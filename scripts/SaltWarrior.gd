@@ -5,7 +5,7 @@ var path_progress: float = 1.0   # starts at path end, walks to start
 var base_speed:    float = 0.04
 var current_speed: float = 0.04
 
-var hp:         int   = 1
+var hp:         int   = 3
 var is_dead:    bool  = false
 var fire_timer: float = 0.0
 
@@ -57,11 +57,21 @@ func _check_contact() -> void:
 	for s: Node in get_tree().get_nodes_in_group("snails"):
 		if is_instance_valid(s) and not s.is_dead:
 			if global_position.distance_to(s.global_position) < CONTACT_RANGE:
+				if s.trait_type == Snail.Trait.LEGGED:
+					continue  # LEGGED snails fight back; let them handle it
 				if fire_timer <= 0.0:
 					_try_shoot()
 				is_dead = true
 				queue_free()
 				return
+
+func take_damage(amount: int) -> void:
+	if is_dead:
+		return
+	hp -= amount
+	if hp <= 0:
+		is_dead = true
+		queue_free()
 
 func _try_shoot() -> void:
 	fire_timer = FIRE_RATE
