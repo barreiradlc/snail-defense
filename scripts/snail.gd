@@ -61,6 +61,8 @@ func _ready() -> void:
 	score_reward  = TYPE_SCORE[snail_type]
 	gold_reward   = score_reward / 2 + 10
 	base_speed    = randf_range(0.04, 0.06)
+	if trait_type == Trait.LEGGED:
+		base_speed *= 2.0
 	current_speed = base_speed
 	_apply_visuals()
 
@@ -71,6 +73,8 @@ func _apply_visuals() -> void:
 	mat.albedo_color = TYPE_COLOR[snail_type]
 	mat.roughness = 0.85
 	mesh_instance.material_override = mat
+
+	# ── Trait visuals (set base look) ─────────────────────────────────────────
 	if trait_type == Trait.ARMORED:
 		mat.metallic = 0.6
 	elif trait_type == Trait.WIZARD:
@@ -85,14 +89,28 @@ func _apply_visuals() -> void:
 		mat.roughness = 0.75
 		_add_legged_cosmetics()
 	elif trait_type == Trait.COOL:
-		mat.albedo_color = Color(0.88, 0.55, 0.18, 1)  # warm orange-tan
+		mat.albedo_color = Color(0.88, 0.55, 0.18, 1)
 		mat.roughness = 0.70
 		_add_cool_cosmetics()
+
+	# ── Type overlay: silver/gold tint applies on top of any trait ────────────
+	if snail_type == SnailType.SILVER:
+		# Blend current albedo toward silver-grey and add metallic sheen
+		var base: Color = mat.albedo_color
+		mat.albedo_color = base.lerp(Color(0.78, 0.78, 0.82, 1), 0.45)
+		mat.metallic = clamp(mat.metallic + 0.55, 0.0, 1.0)
+		mat.roughness = clamp(mat.roughness - 0.25, 0.15, 1.0)
 	elif snail_type == SnailType.GOLDEN:
-		mat.metallic = 0.3
+		# Blend current albedo toward gold and add warm emission
+		var base: Color = mat.albedo_color
+		mat.albedo_color = base.lerp(Color(0.90, 0.75, 0.10, 1), 0.50)
+		mat.metallic = clamp(mat.metallic + 0.30, 0.0, 1.0)
+		mat.roughness = clamp(mat.roughness - 0.20, 0.15, 1.0)
 		mat.emission_enabled = true
-		mat.emission = Color(0.6, 0.4, 0.0)
-		mat.emission_energy_multiplier = 0.4
+		# Blend existing emission toward gold glow, or set it fresh
+		var cur_emit: Color = mat.emission if mat.emission_enabled else Color(0, 0, 0, 1)
+		mat.emission = cur_emit.lerp(Color(0.65, 0.42, 0.02, 1), 0.55)
+		mat.emission_energy_multiplier = max(mat.emission_energy_multiplier, 0.35)
 
 func setup(pts: Array) -> void:
 	path_points   = pts
