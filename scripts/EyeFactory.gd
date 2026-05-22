@@ -46,6 +46,6 @@ func _spawn_eye() -> void:
 		return
 
 	var eye: Node3D = eye_scene.instantiate()
+	eye.position = game.grid_to_world(spawn_cell) + Vector3(0.0, 1.5, 0.0)
 	get_tree().current_scene.add_child(eye)
-	eye.global_position = game.grid_to_world(spawn_cell) + Vector3(0.0, 0.5, 0.0)
 	current_eye = eye

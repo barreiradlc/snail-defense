@@ -32,16 +32,16 @@ enum PlacementMode { NONE, SALT_GUN, TRAP, EYE, TRAP_FACTORY, EYE_FACTORY, WARRI
 const CAM_SPEED: float = 7.8125
 
 const FOOTPRINTS: Dictionary = {
-	1: [Vector2i(0, 0)],                                                                                      # SALT_GUN
-	2: [Vector2i(0, 0)],                                                                                      # TRAP
-	3: [Vector2i(0, 0)],                                                                                      # EYE
-	4: [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)],                                     # TRAP_FACTORY
-	5: [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(0, 2), Vector2i(1, 2)],     # EYE_FACTORY
-	6: [Vector2i(0, 0), Vector2i(0, 1)],                                                                      # WARRIOR_FACTORY
+	1: [Vector2i(0, 0)],  # SALT_GUN  (1×1)
+	2: [Vector2i(0, 0)],  # TRAP      (1×1)
+	3: [Vector2i(0, 0)],  # EYE       (1×1)
+	4: [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)],  # TRAP_FACTORY (2×2)
+	5: [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)],  # EYE_FACTORY  (2×2)
+	6: [Vector2i(0, 0), Vector2i(0, 1)],                                   # WARRIOR_FACTORY (1×2)
 }
 # SALT_GUN=1 on grass, TRAP=2 on path, rest on grass
 const NEEDS_PATH: Dictionary = { 1: false, 2: true, 3: false, 4: false, 5: false, 6: false }
-const COSTS:      Dictionary = { 1: 60,    2: 30,   3: 80,    4: 120,   5: 150,  6: 100   }
+const COSTS:      Dictionary = { 1: 60,    2: 30,   3: 80,    4: 100,   5: 120,  6: 90    }
 const WPN_NAMES := [
 	"Salt Gun", "Salt Trap", "Crying Eye",
 	"Trap Factory", "Eye Factory", "Warrior Factory",
@@ -51,9 +51,9 @@ const WPN_DESCS  := [
 	"Fires salt at nearby snails. Non-path tile. $60",
 	"On path only. Kills up to 5 snails. Runners immune. $30",
 	"Floating eye. Chases and dissolves snails. 15s. Sheltered immune. $80",
-	"2x2 footprint. Spawns a trap every 5s. $120",
-	"2x3 footprint. Summons a crying eye every 5s. $150",
-	"1x2 footprint. Sends a salt warrior every 5s. $100",
+	"2×2 footprint. Spawns a trap every 5s. $100",
+	"2×2 footprint. Summons a crying eye every 5s. $120",
+	"1×2 footprint. Sends a salt warrior every 5s. $90",
 ]
 
 var placement_mode: PlacementMode = PlacementMode.NONE

@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/Eye.tscn" id="2_eye"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_base"]
-size = Vector3(3.9, 0.55, 5.9)
+size = Vector3(3.8, 0.35, 3.8)
 
 [sub_resource type="StandardMaterial3D" id="Mat_base"]
 albedo_color = Color(0.18, 0.18, 0.38, 1)
@@ -12,19 +12,18 @@ roughness = 0.6
 metallic = 0.2
 
 [sub_resource type="SphereMesh" id="SphereMesh_dome"]
-radius = 1.05
-height = 2.1
+radius = 0.75
+height = 1.5
 
 [sub_resource type="StandardMaterial3D" id="Mat_dome"]
-albedo_color = Color(0.3, 0.3, 0.65, 1)
-transparency = 1
 albedo_color = Color(0.3, 0.3, 0.65, 0.55)
+transparency = 1
 emission_enabled = true
-emission = Color(0.1, 0.1, 0.5)
+emission = Color(0.1, 0.1, 0.5, 1)
 emission_energy_multiplier = 0.5
 
 [sub_resource type="BoxMesh" id="BoxMesh_pillar"]
-size = Vector3(0.22, 1.0, 0.22)
+size = Vector3(0.22, 0.9, 0.22)
 
 [sub_resource type="StandardMaterial3D" id="Mat_pillar"]
 albedo_color = Color(0.25, 0.25, 0.45, 1)
@@ -35,27 +34,37 @@ script = ExtResource("1_ef")
 eye_scene = ExtResource("2_eye")
 
 [node name="Base" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 0.28, 1.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 0.18, 1.0)
 mesh = SubResource("BoxMesh_base")
 material_override = SubResource("Mat_base")
 
 [node name="Dome" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.5, 0, 0, 0, 1, 1.0, 0.7, 1.5)
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 1.0, 0.6, 1.0)
 mesh = SubResource("SphereMesh_dome")
 material_override = SubResource("Mat_dome")
 
 [node name="PillarFL" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.5, 0.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.45, 0.2)
 mesh = SubResource("BoxMesh_pillar")
 material_override = SubResource("Mat_pillar")
 
 [node name="PillarFR" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0.5, 0.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0.45, 0.2)
+mesh = SubResource("BoxMesh_pillar")
+material_override = SubResource("Mat_pillar")
+
+[node name="PillarBL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.45, 1.8)
+mesh = SubResource("BoxMesh_pillar")
+material_override = SubResource("Mat_pillar")
+
+[node name="PillarBR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0.45, 1.8)
 mesh = SubResource("BoxMesh_pillar")
 material_override = SubResource("Mat_pillar")
 
 [node name="Label3D" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 2.1, 1.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 1.5, 1.0)
 text = "🔮"
 font_size = 64
 billboard = 2
